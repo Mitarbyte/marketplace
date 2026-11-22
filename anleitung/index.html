@@ -594,9 +594,8 @@
 <h3 class="step" id="40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren">Schritt 1 — App herunterladen und installieren</h3>
 <ol>
 <li><strong>Mac:</strong> Lade die Mac-Version von <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a>, öffne die Datei und zieh die App in den Programme-Ordner.</li>
-<li><strong>Windows 11:</strong> Lade die Datei <a href="https://hermes-assets.nousresearch.com/releases/win32/stable/stable.appinstaller" target="_blank" rel="noopener">stable.appinstaller</a> herunter und öffne sie per Doppelklick. Windows zeigt „Hermes&quot; von <strong>Nous Research Inc.</strong> an → „Installieren&quot;. Das ist das signierte Paket; Updates holt Windows danach selbst.</li>
-<li><strong>Windows 10:</strong> Das signierte Paket braucht Windows 11. Nimm hier den Installer von der Webseite aus Punkt 1 und folge den Schritten.</li>
-<li><strong>Terminalserver oder Geräte mit Virenschutz-Überwachung (EDR):</strong> Immer das signierte Paket aus Punkt 2, nie den Installer von der Webseite. Auf einem Terminalserver richtet euer IT-Dienstleister es einmal zentral ein — die Anleitung dafür bekommt er von uns.</li>
+<li><strong>Windows:</strong> Lade auf derselben Seite <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a> die Datei <code>Hermes-Setup.exe</code> herunter und starte sie. Die Installation richtet die App selbst ein und braucht ein paar Minuten; danach startet die App.</li>
+<li><strong>Terminalserver oder Geräte mit Virenschutz-Überwachung (EDR):</strong> Hier richtet euer IT-Dienstleister die App ein — die Anleitung dafür bekommt er von uns.</li>
 </ol>
 </div>
 <div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--schritt-2-app-einmal-starten">
@@ -608,8 +607,9 @@
 <details class="meta"><summary>Falls etwas nicht funktioniert</summary>
 <ul>
 <li><strong>Mac: Die App lässt sich nicht öffnen („nicht verifiziert&quot;):</strong> Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</li>
-<li><strong>Windows: SmartScreen warnt:</strong> Dann hast du den Installer von der Webseite erwischt. Auf Windows 11 nimm stattdessen die Datei aus Schritt 1, Punkt 2.</li>
-<li><strong>Windows: Die App wird kurz nach dem Start beendet</strong> (Virenschutz meldet „Hermes.exe&quot;): Das ist der Installer von der Webseite. Deinstallieren und das signierte Paket aus Schritt 1, Punkt 2 nehmen.</li>
+<li><strong>Windows: SmartScreen warnt:</strong> „Weitere Informationen&quot; → „Trotzdem ausführen&quot;.</li>
+<li><strong>Windows: „Install didn&#x27;t finish … failed (exit 1)&quot;:</strong> Meist ist ein Download abgebrochen. <code>Hermes-Setup.exe</code> einfach noch einmal starten.</li>
+<li><strong>Windows: Die App wird kurz nach dem Start beendet</strong> (Virenschutz meldet „Hermes.exe&quot;): Euer Virenschutz blockt die App. Gib uns Bescheid, dann klären wir die Einrichtung mit eurem IT-Dienstleister.</li>
 <li><strong>Die Installation verlangt Adminrechte, die du nicht hast:</strong> Hol euren IT-Dienstleister dazu.</li>
 </ul>
 <p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>

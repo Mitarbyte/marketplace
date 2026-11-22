@@ -15,10 +15,11 @@ Bildschirm (Screen).
 
 ## Verbinden
 
-Download (installiert in Teil 2 der Anleitung): macOS über
-https://hermes-agent.nousresearch.com/desktop; **Windows 11 nur das signierte
-MSIX** über `https://hermes-assets.nousresearch.com/releases/win32/stable/stable.appinstaller`
-(siehe unten). In der App unter
+Download (installiert in Teil 2 der Anleitung): macOS und Windows über
+https://hermes-agent.nousresearch.com/desktop — unter Windows **`Hermes-Setup.exe`**
+(Webseiten-Installer, baut die aktuelle Version). Das signierte MSIX nur noch
+als Ausnahme für Terminalserver und Geräte mit EDR (siehe unten). Beim ersten
+Start „Einrichtung überspringen“, keinen lokalen Agenten. In der App unter
 **Settings → Gateways → Remote gateway** die Agent-URL eintragen:
 `https://<VM_USER>-agent.<base-domain>` — aus der Übergabe-Nachricht (Pfad H)
 bzw. `GATEWAY_AGENT_URL` aus Schritt 7. Der Admin liest sie mit
@@ -96,16 +97,26 @@ Danke!
 | Agent meldet `human_has_control` | Du hältst noch die Steuerung: im Screen **Zurückgeben** (bzw. **Hand back (force)**) |
 | Falsche Zeichen beim Tippen im Screen | US-Belegung, siehe oben |
 
-## Windows: signiertes Paket statt Webseiten-Installer
+## Windows: Webseiten-Installer, MSIX nur als Ausnahme
 
-Die Webseite liefert für Windows `Hermes-Setup.exe`, den **Bootstrap-Installer**:
+**Standard ist `Hermes-Setup.exe`** (Entscheidung Nils/Moritz, 11/2026, belegt
+bei Paschertz, Immobetriebe): Der Sideload-Feed `stable.appinstaller` stand
+seit 14.10.2026 auf Desktop 0.22.0, und Hermes ≥ v0.22.5 auf der VM lehnt bei
+Desktop ≤ 0.22.2 Chat archivieren/bearbeiten ab (`client_upgrade_required`).
+Scheitert der Installer mit „app products or command publication failed
+(exit 1)“, war es meist ein Download-Timeout (GitHub) → erneut starten,
+Protokoll unter `%LOCALAPPDATA%\hermes`.
+
+Was der Webseiten-Installer tut und wann er nicht passt — `Hermes-Setup.exe` ist der **Bootstrap-Installer**:
 er legt je Benutzer einen Quelltext-Checkout samt Python unter
 `%LOCALAPPDATA%\hermes` an und baut die App dort selbst — `Hermes.exe` ist
 unsigniert, die Prüfsumme wechselt mit jedem Update, Updates laufen über
 PowerShell-Skripte (`-ExecutionPolicy Bypass`). Ein EDR (SentinelOne o. ä.)
 stuft das als verdächtig ein und beendet die App.
 
-Vorgesehen ist das **signierte MSIX** (Herausgeber `CN=Nous Research Inc.`,
+Nur auf **Terminalservern und Geräten mit EDR** bleibt deshalb das **signierte
+MSIX** der Weg (vorher die Feed-Version prüfen: `curl -s …/stable.appinstaller`
+→ `MainBundle Version`; Herausgeber `CN=Nous Research Inc.`,
 Azure Trusted Signing, mindestens Windows 11 22H2 bzw. Server 2025),
 installiert und aktualisiert vom Windows App Installer aus
 `stable.appinstaller` (Update-Prüfung beim Start, alle 12 h). Die Dateien liegen
