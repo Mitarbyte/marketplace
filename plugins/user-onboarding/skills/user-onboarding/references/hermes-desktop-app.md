@@ -16,9 +16,9 @@ Bildschirm (Screen).
 ## Verbinden
 
 Download (installiert in Teil 2 der Anleitung): macOS und Windows über
-https://hermes-agent.nousresearch.com/desktop — unter Windows **`Hermes-Setup.exe`**
-(Webseiten-Installer, baut die aktuelle Version). Das signierte MSIX nur noch
-als Ausnahme für Terminalserver und Geräte mit EDR (siehe unten). Beim ersten
+https://hermes-agent.nousresearch.com/desktop — unter Windows aus dem
+**Microsoft Store** (signiert, Updates über den Store), nur ohne Store
+**`Hermes-Setup.exe`** (Webseiten-Installer, siehe unten). Beim ersten
 Start „Einrichtung überspringen“, keinen lokalen Agenten. In der App unter
 **Settings → Gateways → Remote gateway** die Agent-URL eintragen:
 `https://<VM_USER>-agent.<base-domain>` — aus der Übergabe-Nachricht (Pfad H)
@@ -97,47 +97,58 @@ Danke!
 | Agent meldet `human_has_control` | Du hältst noch die Steuerung: im Screen **Zurückgeben** (bzw. **Hand back (force)**) |
 | Falsche Zeichen beim Tippen im Screen | US-Belegung, siehe oben |
 
-## Windows: Webseiten-Installer, MSIX nur als Ausnahme
+## Windows: Microsoft Store, Webseiten-Installer nur ohne Store
 
-**Standard ist `Hermes-Setup.exe`** (Entscheidung Nils/Moritz, 11/2026, belegt
-bei Paschertz, Immobetriebe): Der Sideload-Feed `stable.appinstaller` stand
-seit 14.10.2026 auf Desktop 0.22.0, und Hermes ≥ v0.22.5 auf der VM lehnt bei
-Desktop ≤ 0.22.2 Chat archivieren/bearbeiten ab (`client_upgrade_required`).
-Scheitert der Installer mit „app products or command publication failed
-(exit 1)“, war es meist ein Download-Timeout (GitHub) → erneut starten,
+**Standard ist der Microsoft Store** (Entscheidung Nils, 28.11.2026): Produkt
+`9PMXK8CZC7KR`, https://apps.microsoft.com/detail/9PMXK8CZC7KR, Paket-Identität
+`NousResearchInc.HermesAgent`, mindestens Windows 11 22H2. Signiertes MSIX, auf
+dem Rechner wird nichts gebaut, keine Adminrechte nötig, Updates kommen über den
+Store mit jedem Release (auch Patches). Die Dateien liegen unter
+`C:\Program Files\WindowsApps\` (für Benutzer nicht beschreibbar), je Benutzer nur
+Registrierung + Daten. Aktualisiert wird über den Store (Bibliothek → „Updates
+abrufen“), nicht über das Update-Menü der App. Download ~6,6 GB. Belegt bei
+Feingeist (Johanna, 23.11.), nachdem `Hermes-Setup.exe` dort an „dependency
+install failed“ scheiterte.
+
+**`Hermes-Setup.exe` nur ohne Store:** Windows 10 bzw. Windows 11 vor 22H2,
+oder der IT-Dienstleister hat den Store gesperrt. Bis 28.11. war er der Standard
+(Paschertz, Immobetriebe). Scheitert er mit „app products or command publication
+failed (exit 1)“, war es meist ein Download-Timeout (GitHub) → erneut starten,
 Protokoll unter `%LOCALAPPDATA%\hermes`.
+
+> [!warning] Kein Sideload über `stable.appinstaller`
+> Der Windows-Sideload-Feed `stable.appinstaller` steht seit 14.10.2026 auf
+> Desktop 0.22.0 und rückt nicht vor: Upstream baut die Stable-Releases seit
+> v0.22.3 ohne Windows-Paket (offenes Issue NousResearch/hermes-agent#150104).
+> Wer so installiert, bekommt keine Updates; Hermes ≥ v0.22.5 auf der VM lehnt bei
+> Desktop ≤ 0.22.2 außerdem Chat archivieren/bearbeiten ab (`client_upgrade_required`).
+
+**Wechsel des Installationswegs ist eine Neuinstallation:** Sideload
+(`NousResearch.HermesBundled`), Store (`NousResearchInc.HermesAgent`) und
+Webseiten-Installer (`%LOCALAPPDATA%\hermes\hermes-agent`) sind getrennte
+Installationen. Erst die alte App entfernen (Einstellungen → Apps bzw. den
+Eigenbau-Ordner), sonst steht die App doppelt da. Chats und Jobs liegen auf der
+VM, neu einzutragen ist nur das Gateway.
 
 Was der Webseiten-Installer tut und wann er nicht passt — `Hermes-Setup.exe` ist der **Bootstrap-Installer**:
 er legt je Benutzer einen Quelltext-Checkout samt Python unter
 `%LOCALAPPDATA%\hermes` an und baut die App dort selbst — `Hermes.exe` ist
 unsigniert, die Prüfsumme wechselt mit jedem Update, Updates laufen über
 PowerShell-Skripte (`-ExecutionPolicy Bypass`). Ein EDR (SentinelOne o. ä.)
-stuft das als verdächtig ein und beendet die App.
+stuft das als verdächtig ein und beendet die App (dann Store). Scheitert er mit „INSTALL
+DIDN'T FINISH – dependency install failed“, ist das ein offener Upstream-Fehler
+mit je Rechner anderer Ursache (`bootstrap-installer.log` anfordern).
 
-Nur auf **Terminalservern und Geräten mit EDR** bleibt deshalb das **signierte
-MSIX** der Weg (vorher die Feed-Version prüfen: `curl -s …/stable.appinstaller`
-→ `MainBundle Version`; Herausgeber `CN=Nous Research Inc.`,
-Azure Trusted Signing, mindestens Windows 11 22H2 bzw. Server 2025),
-installiert und aktualisiert vom Windows App Installer aus
-`stable.appinstaller` (Update-Prüfung beim Start, alle 12 h). Die Dateien liegen
-einmal unter `C:\Program Files\WindowsApps\` (für Benutzer nicht beschreibbar),
-je Benutzer nur Registrierung + Daten.
+**Terminalserver (mehrere Benutzer):** Windows Server hat keinen Microsoft Store,
+der Sideload-Feed hängt (siehe oben). Einen signierten Weg mit Updates gibt es
+dort derzeit nicht — vor einer Zusage mit Nils klären. Vorher in jedem Fall den
+Eigenbau je Benutzer entfernen (`%LOCALAPPDATA%\hermes\hermes-agent`).
 
-**Terminalserver (mehrere Benutzer):**
-
-- Je Benutzer: `.appinstaller`-Datei öffnen bzw. per Anmeldeskript
-  `Add-AppxPackage -AppInstallerFile https://hermes-assets.nousresearch.com/releases/win32/stable/stable.appinstaller`
-  — Updates bleiben beim App Installer.
-- Zentral für alle: `.msixbundle` aus dem Descriptor (`MainBundle Uri`) per
-  `Add-AppxProvisionedPackage -Online -PackagePath <bundle> -SkipLicense`;
-  Updates rollt dann die IT selbst aus.
-- Vorher den Eigenbau je Benutzer entfernen (`%LOCALAPPDATA%\hermes\hermes-agent`);
-  in der neuen App die Agent-URL eintragen und neu anmelden.
-- **EDR-Ausnahme**, nur falls nach der Umstellung noch nötig: keine Ordner-
-  oder Hash-Ausnahme, sondern **Signer** `Nous Research Inc.` — oder Pfad unter
-  `C:\Program Files\WindowsApps\NousResearch.HermesBundled_*` (nicht
-  beschreibbar). Das Paket enthält einen signierten Python-Interpreter; die
-  Ausnahme darum auf `Hermes.exe` begrenzen, nicht auf den ganzen Signer.
+**EDR-Ausnahme**, nur falls nach der Umstellung auf den Store noch nötig: keine
+Ordner- oder Hash-Ausnahme, sondern den Pfad unter
+`C:\Program Files\WindowsApps\NousResearchInc.HermesAgent_*` (nicht
+beschreibbar), begrenzt auf `Hermes.exe` — das Paket enthält einen eigenen
+Python-Interpreter.
 
 Restliche PowerShell-Aufrufe auch im MSIX: Paketprüfung beim Update
 (`-EncodedCommand`, `Get-AppxPackage`) und das Aufräumen beim Beenden
