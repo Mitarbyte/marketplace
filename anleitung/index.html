@@ -552,7 +552,7 @@
 <h3 class="step" id="10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular">Schritt 5 — Bei Mitarbyte anmelden (Formular)</h3>
 <p>Zum Schluss noch kurz Bescheid geben, dass eure VM bereit ist — direkt hier auf der Seite. Die Antworten (Firmenname, User-Namen z.B. <code><span class="ph" data-ph="USERS">anna, jonas</span></code>, IT-Ansprechpartner, IP und Hostname aus <strong>hPanel → VPS → Übersicht</strong>) gehen als Nachricht an Mitarbyte; Passwörter oder andere Geheimnisse werden <strong>nicht</strong> abgefragt.</p>
 <div class="ssform" data-form="registration"></div>
-<p>Das ist alles — wir übernehmen ab hier und melden uns, sobald alles läuft.</p>
+<p>Damit ist <strong>Teil 1 erledigt</strong> — aber noch nicht die ganze Einrichtung. Weiter geht es mit <strong>Teil 3 — Firmen-Login</strong>: den macht euer Microsoft-365- bzw. Google-Admin (gebt ihm diese Seite weiter, falls ihr das nicht selbst seid). Ohne Teil 3 können wir eure VM nicht fertig einrichten.</p>
 <details class="meta"><summary>Fallback: Registrierung im Browser-Terminal</summary>
 <p>Nur nötig, falls das Formular partout nicht funktioniert oder ihr den Schlüssel in Schritt 3 nicht hinterlegen konntet — die Registrierung geht auch direkt auf der VM:</p>
 <ol>
@@ -575,182 +575,8 @@
 <li>OS-Setup: <strong>Ubuntu 24.04 LTS</strong> (ohne Panel).</li>
 <li>Root-Passwort setzen und notieren; <strong>Mitarbyte-SSH-Schlüssel</strong> aus Schritt 3 einfügen.</li>
 <li><strong>Backups an (empfohlen), Malware-Scanner aus.</strong></li>
-<li>Registrierungs-Formular auf dieser Seite ausfüllen und absenden. Fertig.</li>
+<li>Registrierungs-Formular auf dieser Seite ausfüllen und absenden — dann weiter mit <strong>Teil 3 (Firmen-Login)</strong>.</li>
 </ol>
-</details>
-</div>
-</section>
-<section class="block" id="block-40-arbeitsplatz-hermes" data-block="40-arbeitsplatz-hermes" hidden>
-<div class="slide" data-slide="intro">
-<h2 class="block-title">Teil 2 — Hermes-Desktop-App installieren</h2>
-<p>Mit der Hermes-Desktop-App arbeitest du später mit dem Agenten auf deiner VM. Du brauchst sie in jedem Fall: Nur dort übernimmst du seinen Bildschirm, wenn du dich bei einem Tool anmelden musst. Installier sie jetzt schon auf deinem eigenen Gerät. Verbunden wird sie erst in Teil 5, wenn deine VM steht. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
-<div class="video" data-mp4="teil-2-hermes-desktop-app" data-label="Teil 2 — Hermes-Desktop-App installieren"></div>
-<details class="meta"><summary>Was vorab geklärt sein muss</summary>
-<ul>
-<li><strong>Installationsrechte</strong> auf deinem Gerät. Falls euer IT-Dienstleister die Geräte verwaltet, hol ihn vorab dazu.</li>
-<li>Ein eigenes Konto brauchst du für die App nicht. Der Agent und das Modell laufen auf der VM.</li>
-</ul>
-</details>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren">
-<h3 class="step" id="40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren">Schritt 1 — App herunterladen und installieren</h3>
-<ol>
-<li><strong>Mac:</strong> Lade die Mac-Version von <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a>, öffne die Datei und zieh die App in den Programme-Ordner.</li>
-<li><strong>Windows:</strong> Installiere „Hermes Agent“ aus dem Microsoft Store: <a href="https://apps.microsoft.com/detail/9PMXK8CZC7KR" target="_blank" rel="noopener">apps.microsoft.com/detail/9PMXK8CZC7KR</a> öffnen oder im Store nach „Hermes Agent“ suchen, dann „Herunterladen“. Der Download ist groß und kann je nach Leitung etwas dauern. Updates kommen danach von selbst über den Store.</li>
-<li><strong>Windows ohne Microsoft Store</strong> (Windows 10, vom IT-Dienstleister gesperrter Store): Lade auf <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a> die Datei <code>Hermes-Setup.exe</code> herunter und starte sie. Die Installation richtet die App selbst ein und braucht ein paar Minuten; danach startet die App.</li>
-<li><strong>Terminalserver:</strong> Hier richtet euer IT-Dienstleister die App ein, die Anleitung dafür bekommt er von uns.</li>
-</ol>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--schritt-2-app-einmal-starten">
-<h3 class="step" id="40-arbeitsplatz-hermes--schritt-2-app-einmal-starten">Schritt 2 — App einmal starten</h3>
-<ol>
-<li>Starte die Hermes-App einmal, damit du weißt, dass sie läuft.</li>
-<li>Richte noch nichts ein und starte keinen lokalen Agenten. Die Verbindung zu deiner VM kommt in Teil 5.</li>
-</ol>
-<details class="meta"><summary>Falls etwas nicht funktioniert</summary>
-<ul>
-<li><strong>Mac: Die App lässt sich nicht öffnen („nicht verifiziert&quot;):</strong> Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</li>
-<li><strong>Windows: Hermes ist schon installiert, aber nicht aus dem Store:</strong> Erst die alte App unter Einstellungen → Apps → Installierte Apps deinstallieren, dann aus dem Store installieren. Sonst steht die App zweimal da.</li>
-<li><strong>Windows: Der Store lässt sich nicht öffnen oder blockiert die Installation:</strong> Dann nimm den Weg ohne Store (<code>Hermes-Setup.exe</code>, Schritt 1 Punkt 3).</li>
-<li><strong>Windows (<code>Hermes-Setup.exe</code>): SmartScreen warnt:</strong> „Weitere Informationen&quot; → „Trotzdem ausführen&quot;.</li>
-<li><strong>Windows (<code>Hermes-Setup.exe</code>): „Install didn&#x27;t finish … failed (exit 1)&quot;:</strong> Meist ist ein Download abgebrochen. <code>Hermes-Setup.exe</code> einfach noch einmal starten.</li>
-<li><strong>Windows (<code>Hermes-Setup.exe</code>): „dependency install failed&quot; oder die App wird kurz nach dem Start beendet</strong> (Virenschutz meldet „Hermes.exe&quot;): Gib uns Bescheid, dann klären wir die Einrichtung mit eurem IT-Dienstleister.</li>
-<li><strong>Die Installation verlangt Adminrechte, die du nicht hast:</strong> Hol euren IT-Dienstleister dazu.</li>
-</ul>
-<p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
-</details>
-<details class="meta"><summary>Checkliste</summary>
-<ul>
-<li>Hermes-Desktop-App installiert</li>
-<li>App startet</li>
-</ul>
-</details>
-</div>
-</section>
-<section class="block" id="block-40-arbeitsplatz-mac" data-block="40-arbeitsplatz-mac" hidden>
-<div class="slide" data-slide="intro">
-<h2 class="block-title">Teil 2 — Claude auf dem Mac einrichten</h2>
-<p>Diese Schritte richtest du auf deinem eigenen Mac ein. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
-<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Teil 2 — Arbeitsplatz einrichten"></div>
-<details class="meta"><summary>Was vorab geklärt sein muss</summary>
-<p>Diese Punkte werden einmal zentral geklärt, nicht von jedem einzeln:</p>
-<ul>
-<li>Ein <strong>Claude Team-Account</strong> mit einem dir zugewiesenen Seat. Der Team-Plan ist wichtig, weil nur die kommerziellen Pläne den Auftragsverarbeitungsvertrag (AVV/DPA) nach Art. 28 DSGVO enthalten, den die Verarbeitung von Personendaten erfordert.</li>
-<li><strong>Installationsrechte</strong> auf dem Mac. Falls euer IT-Dienstleister die Geräte verwaltet, hol ihn vorab dazu.</li>
-</ul>
-</details>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-1-claude-desktop-app-installieren">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-1-claude-desktop-app-installieren">Schritt 1 — Claude-Desktop-App installieren</h3>
-<ol>
-<li>Öffne <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a></li>
-<li>Lade die macOS-Version herunter, öffne die Datei und zieh Claude in den Programme-Ordner.</li>
-</ol>
-<p>Die App selbst ist kostenlos. Die Code-Funktion wird über deinen Team-Seat freigeschaltet.</p>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-2-anmelden">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-2-anmelden">Schritt 2 — Anmelden</h3>
-<ol>
-<li>Starte die Claude-App.</li>
-<li>Melde dich mit dem <strong>Team-Account</strong> an, dem dein Seat zugewiesen wurde. Falls du eine Einladungs-E-Mail bekommen hast, nutz den darin enthaltenen Zugang.</li>
-</ol>
-<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein — das ist eine Organisationseinstellung; im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-3-code-funktion-einrichten">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-3-code-funktion-einrichten">Schritt 3 — Code-Funktion einrichten</h3>
-<ol>
-<li>Klick oben in der App auf den Tab <strong>Code</strong>.</li>
-<li>Wähle <strong>Local</strong>, um mit Dateien auf deinem eigenen Rechner zu arbeiten.</li>
-<li>Klick auf <strong>Select folder</strong> und wähle einen Projektordner aus (leg dafür z.B. einen Ordner <code>KI-Champ</code> in deinem Benutzerordner an).</li>
-</ol>
-<blockquote><p>Falls die App meldet, dass die <strong>Git-Kommandozeilen-Tools</strong> fehlen: einfach den angebotenen Dialog „Installieren&quot; bestätigen (macOS bringt sie über die Xcode Command Line Tools mit) und die App danach neu starten.</p></blockquote>
-<p>Der Code-Tab ist eine grafische Oberfläche, du brauchst kein Terminal.</p>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-4-funktionstest">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-4-funktionstest">Schritt 4 — Funktionstest</h3>
-<p>Stell im ausgewählten Ordner eine einfache Aufgabe, zum Beispiel: „Lies die Dateien in diesem Ordner und fasse sie kurz zusammen.&quot;</p>
-<blockquote><p>Wenn Claude antwortet, ist dein Setup einsatzbereit. Damit ist die Einrichtung abgeschlossen.</p></blockquote>
-<details class="meta"><summary>Falls etwas nicht funktioniert</summary>
-<ul>
-<li><strong>Der Code-Tab fehlt oder ist ausgegraut:</strong> Dein Seat ist vermutlich noch nicht korrekt zugewiesen. Melde dich bei der Person, die euren Team-Account verwaltet.</li>
-<li><strong>Die App lässt sich nicht öffnen („nicht verifiziert&quot;):</strong> Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</li>
-</ul>
-<p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
-</details>
-<details class="meta"><summary>Checkliste vor der ersten Session</summary>
-<ul>
-<li>Mit dem Team-Account in der Desktop-App angemeldet</li>
-<li>Code-Tab geöffnet und ein Projektordner ausgewählt</li>
-<li>Funktionstest erfolgreich (Claude hat geantwortet)</li>
-</ul>
-</details>
-</div>
-</section>
-<section class="block" id="block-40-arbeitsplatz-win" data-block="40-arbeitsplatz-win" hidden>
-<div class="slide" data-slide="intro">
-<h2 class="block-title">Teil 2 — Claude auf Windows einrichten</h2>
-<p>Diese Schritte richtest du auf deinem eigenen Windows-Rechner ein. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
-<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Teil 2 — Arbeitsplatz einrichten"></div>
-<details class="meta"><summary>Was vorab geklärt sein muss</summary>
-<p>Diese Punkte werden einmal zentral geklärt, nicht von jedem einzeln:</p>
-<ul>
-<li>Ein <strong>Claude Team-Account</strong> mit einem dir zugewiesenen Seat. Der Team-Plan ist wichtig, weil nur die kommerziellen Pläne den Auftragsverarbeitungsvertrag (AVV/DPA) nach Art. 28 DSGVO enthalten, den die Verarbeitung von Personendaten erfordert.</li>
-<li><strong>Administratorrechte</strong> auf dem Rechner für die Installation. Falls du selbst keine Adminrechte hast, hol dir vorab die Person dazu, die bei euch Adminrechte vergibt, oder euren IT-Dienstleister.</li>
-</ul>
-</details>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-1-voraussetzungen-pruefen">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-1-voraussetzungen-pruefen">Schritt 1 — Voraussetzungen prüfen</h3>
-<ul>
-<li>Windows 10 oder 11, 64-bit.</li>
-<li><strong>Git for Windows</strong> installieren. Lade es hier herunter und installiere es mit den Standardeinstellungen: <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com/download/win</a> — Git wird benötigt, weil die Code-Funktion von Claude darauf aufsetzt.</li>
-</ul>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-2-claude-desktop-app-installieren">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-2-claude-desktop-app-installieren">Schritt 2 — Claude-Desktop-App installieren</h3>
-<ol>
-<li>Öffne <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a></li>
-<li>Lade die Version für Windows herunter (passend zu deinem System, x64 oder ARM64).</li>
-<li>Führe den Installer aus und folge den Anweisungen.</li>
-</ol>
-<p>Die App selbst ist kostenlos. Die Code-Funktion wird über deinen Team-Seat freigeschaltet.</p>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-3-anmelden">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-3-anmelden">Schritt 3 — Anmelden</h3>
-<ol>
-<li>Starte die Claude-Desktop-App.</li>
-<li>Melde dich mit dem <strong>Team-Account</strong> an, dem dein Seat zugewiesen wurde. Falls du eine Einladungs-E-Mail bekommen hast, nutz den darin enthaltenen Zugang.</li>
-</ol>
-<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein — das ist eine Organisationseinstellung; im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-4-code-funktion-einrichten">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-4-code-funktion-einrichten">Schritt 4 — Code-Funktion einrichten</h3>
-<ol>
-<li>Klick oben in der App auf den Tab <strong>Code</strong>.</li>
-<li>Wähle <strong>Local</strong>, um mit Dateien auf deinem eigenen Rechner zu arbeiten.</li>
-<li>Klick auf <strong>Select folder</strong> und wähle einen Projektordner aus (leg dafür z.B. einen Ordner <code>C:\KI-Champ</code> an).</li>
-</ol>
-<p>Der Code-Tab ist eine grafische Oberfläche, du brauchst kein Terminal.</p>
-</div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-5-funktionstest">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-5-funktionstest">Schritt 5 — Funktionstest</h3>
-<p>Stell im ausgewählten Ordner eine einfache Aufgabe, zum Beispiel: „Lies die Dateien in diesem Ordner und fasse sie kurz zusammen.&quot;</p>
-<blockquote><p>Wenn Claude antwortet, ist dein Setup einsatzbereit. Damit ist die Einrichtung abgeschlossen.</p></blockquote>
-<details class="meta"><summary>Falls etwas nicht funktioniert</summary>
-<ul>
-<li><strong>Der Code-Tab fehlt oder ist ausgegraut:</strong> Dein Seat ist vermutlich noch nicht korrekt zugewiesen. Melde dich bei der Person, die euren Team-Account verwaltet.</li>
-<li><strong>Die App meldet, dass Git fehlt:</strong> Git for Windows nachinstallieren (Schritt 1), danach die App schließen und neu starten.</li>
-<li><strong>Die Installation lässt sich nicht ausführen:</strong> Wahrscheinlich fehlen Administratorrechte. Hol die Person mit Adminrechten oder euren IT-Dienstleister dazu.</li>
-</ul>
-<p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
-</details>
-<details class="meta"><summary>Checkliste vor der ersten Session</summary>
-<ul>
-<li>Mit dem Team-Account in der Desktop-App angemeldet</li>
-<li>Git for Windows installiert</li>
-<li>Code-Tab geöffnet und ein Projektordner ausgewählt</li>
-<li>Funktionstest erfolgreich (Claude hat geantwortet)</li>
-</ul>
 </details>
 </div>
 </section>
@@ -1213,6 +1039,180 @@ Files.Read  Files.ReadWrite</code></pre></div>
 <p>Die Freigabe gilt für <strong>alle</strong> Anbieter gleichzeitig — es gibt keine Freigabe je Anbieter.</p>
 </div>
 </section>
+<section class="block" id="block-40-arbeitsplatz-hermes" data-block="40-arbeitsplatz-hermes" hidden>
+<div class="slide" data-slide="intro">
+<h2 class="block-title">Teil 2 — Hermes-Desktop-App installieren</h2>
+<p>Mit der Hermes-Desktop-App arbeitest du später mit dem Agenten auf deiner VM. Du brauchst sie in jedem Fall: Nur dort übernimmst du seinen Bildschirm, wenn du dich bei einem Tool anmelden musst. Installier sie jetzt schon auf deinem eigenen Gerät. Verbunden wird sie erst in Teil 5, wenn deine VM steht. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
+<div class="video" data-mp4="teil-2-hermes-desktop-app" data-label="Teil 2 — Hermes-Desktop-App installieren"></div>
+<details class="meta"><summary>Was vorab geklärt sein muss</summary>
+<ul>
+<li><strong>Installationsrechte</strong> auf deinem Gerät. Falls euer IT-Dienstleister die Geräte verwaltet, hol ihn vorab dazu.</li>
+<li>Ein eigenes Konto brauchst du für die App nicht. Der Agent und das Modell laufen auf der VM.</li>
+</ul>
+</details>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren">
+<h3 class="step" id="40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren">Schritt 1 — App herunterladen und installieren</h3>
+<ol>
+<li><strong>Mac:</strong> Lade die Mac-Version von <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a>, öffne die Datei und zieh die App in den Programme-Ordner.</li>
+<li><strong>Windows:</strong> Installiere „Hermes Agent“ aus dem Microsoft Store: <a href="https://apps.microsoft.com/detail/9PMXK8CZC7KR" target="_blank" rel="noopener">apps.microsoft.com/detail/9PMXK8CZC7KR</a> öffnen oder im Store nach „Hermes Agent“ suchen, dann „Herunterladen“. Der Download ist groß und kann je nach Leitung etwas dauern. Updates kommen danach von selbst über den Store.</li>
+<li><strong>Windows ohne Microsoft Store</strong> (Windows 10, vom IT-Dienstleister gesperrter Store): Lade auf <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a> die Datei <code>Hermes-Setup.exe</code> herunter und starte sie. Die Installation richtet die App selbst ein und braucht ein paar Minuten; danach startet die App.</li>
+<li><strong>Terminalserver:</strong> Hier richtet euer IT-Dienstleister die App ein, die Anleitung dafür bekommt er von uns.</li>
+</ol>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--schritt-2-app-einmal-starten">
+<h3 class="step" id="40-arbeitsplatz-hermes--schritt-2-app-einmal-starten">Schritt 2 — App einmal starten</h3>
+<ol>
+<li>Starte die Hermes-App einmal, damit du weißt, dass sie läuft.</li>
+<li>Richte noch nichts ein und starte keinen lokalen Agenten. Die Verbindung zu deiner VM kommt in Teil 5.</li>
+</ol>
+<details class="meta"><summary>Falls etwas nicht funktioniert</summary>
+<ul>
+<li><strong>Mac: Die App lässt sich nicht öffnen („nicht verifiziert&quot;):</strong> Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</li>
+<li><strong>Windows: Hermes ist schon installiert, aber nicht aus dem Store:</strong> Erst die alte App unter Einstellungen → Apps → Installierte Apps deinstallieren, dann aus dem Store installieren. Sonst steht die App zweimal da.</li>
+<li><strong>Windows: Der Store lässt sich nicht öffnen oder blockiert die Installation:</strong> Dann nimm den Weg ohne Store (<code>Hermes-Setup.exe</code>, Schritt 1 Punkt 3).</li>
+<li><strong>Windows (<code>Hermes-Setup.exe</code>): SmartScreen warnt:</strong> „Weitere Informationen&quot; → „Trotzdem ausführen&quot;.</li>
+<li><strong>Windows (<code>Hermes-Setup.exe</code>): „Install didn&#x27;t finish … failed (exit 1)&quot;:</strong> Meist ist ein Download abgebrochen. <code>Hermes-Setup.exe</code> einfach noch einmal starten.</li>
+<li><strong>Windows (<code>Hermes-Setup.exe</code>): „dependency install failed&quot; oder die App wird kurz nach dem Start beendet</strong> (Virenschutz meldet „Hermes.exe&quot;): Gib uns Bescheid, dann klären wir die Einrichtung mit eurem IT-Dienstleister.</li>
+<li><strong>Die Installation verlangt Adminrechte, die du nicht hast:</strong> Hol euren IT-Dienstleister dazu.</li>
+</ul>
+<p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
+</details>
+<details class="meta"><summary>Checkliste</summary>
+<ul>
+<li>Hermes-Desktop-App installiert</li>
+<li>App startet</li>
+</ul>
+</details>
+</div>
+</section>
+<section class="block" id="block-40-arbeitsplatz-mac" data-block="40-arbeitsplatz-mac" hidden>
+<div class="slide" data-slide="intro">
+<h2 class="block-title">Teil 2 — Claude auf dem Mac einrichten</h2>
+<p>Diese Schritte richtest du auf deinem eigenen Mac ein. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
+<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Teil 2 — Arbeitsplatz einrichten"></div>
+<details class="meta"><summary>Was vorab geklärt sein muss</summary>
+<p>Diese Punkte werden einmal zentral geklärt, nicht von jedem einzeln:</p>
+<ul>
+<li>Ein <strong>Claude Team-Account</strong> mit einem dir zugewiesenen Seat. Der Team-Plan ist wichtig, weil nur die kommerziellen Pläne den Auftragsverarbeitungsvertrag (AVV/DPA) nach Art. 28 DSGVO enthalten, den die Verarbeitung von Personendaten erfordert.</li>
+<li><strong>Installationsrechte</strong> auf dem Mac. Falls euer IT-Dienstleister die Geräte verwaltet, hol ihn vorab dazu.</li>
+</ul>
+</details>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-1-claude-desktop-app-installieren">
+<h3 class="step" id="40-arbeitsplatz-mac--schritt-1-claude-desktop-app-installieren">Schritt 1 — Claude-Desktop-App installieren</h3>
+<ol>
+<li>Öffne <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a></li>
+<li>Lade die macOS-Version herunter, öffne die Datei und zieh Claude in den Programme-Ordner.</li>
+</ol>
+<p>Die App selbst ist kostenlos. Die Code-Funktion wird über deinen Team-Seat freigeschaltet.</p>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-2-anmelden">
+<h3 class="step" id="40-arbeitsplatz-mac--schritt-2-anmelden">Schritt 2 — Anmelden</h3>
+<ol>
+<li>Starte die Claude-App.</li>
+<li>Melde dich mit dem <strong>Team-Account</strong> an, dem dein Seat zugewiesen wurde. Falls du eine Einladungs-E-Mail bekommen hast, nutz den darin enthaltenen Zugang.</li>
+</ol>
+<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein — das ist eine Organisationseinstellung; im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-3-code-funktion-einrichten">
+<h3 class="step" id="40-arbeitsplatz-mac--schritt-3-code-funktion-einrichten">Schritt 3 — Code-Funktion einrichten</h3>
+<ol>
+<li>Klick oben in der App auf den Tab <strong>Code</strong>.</li>
+<li>Wähle <strong>Local</strong>, um mit Dateien auf deinem eigenen Rechner zu arbeiten.</li>
+<li>Klick auf <strong>Select folder</strong> und wähle einen Projektordner aus (leg dafür z.B. einen Ordner <code>KI-Champ</code> in deinem Benutzerordner an).</li>
+</ol>
+<blockquote><p>Falls die App meldet, dass die <strong>Git-Kommandozeilen-Tools</strong> fehlen: einfach den angebotenen Dialog „Installieren&quot; bestätigen (macOS bringt sie über die Xcode Command Line Tools mit) und die App danach neu starten.</p></blockquote>
+<p>Der Code-Tab ist eine grafische Oberfläche, du brauchst kein Terminal.</p>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-4-funktionstest">
+<h3 class="step" id="40-arbeitsplatz-mac--schritt-4-funktionstest">Schritt 4 — Funktionstest</h3>
+<p>Stell im ausgewählten Ordner eine einfache Aufgabe, zum Beispiel: „Lies die Dateien in diesem Ordner und fasse sie kurz zusammen.&quot;</p>
+<blockquote><p>Wenn Claude antwortet, ist dein Setup einsatzbereit. Damit ist die Einrichtung abgeschlossen.</p></blockquote>
+<details class="meta"><summary>Falls etwas nicht funktioniert</summary>
+<ul>
+<li><strong>Der Code-Tab fehlt oder ist ausgegraut:</strong> Dein Seat ist vermutlich noch nicht korrekt zugewiesen. Melde dich bei der Person, die euren Team-Account verwaltet.</li>
+<li><strong>Die App lässt sich nicht öffnen („nicht verifiziert&quot;):</strong> Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</li>
+</ul>
+<p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
+</details>
+<details class="meta"><summary>Checkliste vor der ersten Session</summary>
+<ul>
+<li>Mit dem Team-Account in der Desktop-App angemeldet</li>
+<li>Code-Tab geöffnet und ein Projektordner ausgewählt</li>
+<li>Funktionstest erfolgreich (Claude hat geantwortet)</li>
+</ul>
+</details>
+</div>
+</section>
+<section class="block" id="block-40-arbeitsplatz-win" data-block="40-arbeitsplatz-win" hidden>
+<div class="slide" data-slide="intro">
+<h2 class="block-title">Teil 2 — Claude auf Windows einrichten</h2>
+<p>Diese Schritte richtest du auf deinem eigenen Windows-Rechner ein. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
+<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Teil 2 — Arbeitsplatz einrichten"></div>
+<details class="meta"><summary>Was vorab geklärt sein muss</summary>
+<p>Diese Punkte werden einmal zentral geklärt, nicht von jedem einzeln:</p>
+<ul>
+<li>Ein <strong>Claude Team-Account</strong> mit einem dir zugewiesenen Seat. Der Team-Plan ist wichtig, weil nur die kommerziellen Pläne den Auftragsverarbeitungsvertrag (AVV/DPA) nach Art. 28 DSGVO enthalten, den die Verarbeitung von Personendaten erfordert.</li>
+<li><strong>Administratorrechte</strong> auf dem Rechner für die Installation. Falls du selbst keine Adminrechte hast, hol dir vorab die Person dazu, die bei euch Adminrechte vergibt, oder euren IT-Dienstleister.</li>
+</ul>
+</details>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-1-voraussetzungen-pruefen">
+<h3 class="step" id="40-arbeitsplatz-win--schritt-1-voraussetzungen-pruefen">Schritt 1 — Voraussetzungen prüfen</h3>
+<ul>
+<li>Windows 10 oder 11, 64-bit.</li>
+<li><strong>Git for Windows</strong> installieren. Lade es hier herunter und installiere es mit den Standardeinstellungen: <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com/download/win</a> — Git wird benötigt, weil die Code-Funktion von Claude darauf aufsetzt.</li>
+</ul>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-2-claude-desktop-app-installieren">
+<h3 class="step" id="40-arbeitsplatz-win--schritt-2-claude-desktop-app-installieren">Schritt 2 — Claude-Desktop-App installieren</h3>
+<ol>
+<li>Öffne <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a></li>
+<li>Lade die Version für Windows herunter (passend zu deinem System, x64 oder ARM64).</li>
+<li>Führe den Installer aus und folge den Anweisungen.</li>
+</ol>
+<p>Die App selbst ist kostenlos. Die Code-Funktion wird über deinen Team-Seat freigeschaltet.</p>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-3-anmelden">
+<h3 class="step" id="40-arbeitsplatz-win--schritt-3-anmelden">Schritt 3 — Anmelden</h3>
+<ol>
+<li>Starte die Claude-Desktop-App.</li>
+<li>Melde dich mit dem <strong>Team-Account</strong> an, dem dein Seat zugewiesen wurde. Falls du eine Einladungs-E-Mail bekommen hast, nutz den darin enthaltenen Zugang.</li>
+</ol>
+<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein — das ist eine Organisationseinstellung; im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-4-code-funktion-einrichten">
+<h3 class="step" id="40-arbeitsplatz-win--schritt-4-code-funktion-einrichten">Schritt 4 — Code-Funktion einrichten</h3>
+<ol>
+<li>Klick oben in der App auf den Tab <strong>Code</strong>.</li>
+<li>Wähle <strong>Local</strong>, um mit Dateien auf deinem eigenen Rechner zu arbeiten.</li>
+<li>Klick auf <strong>Select folder</strong> und wähle einen Projektordner aus (leg dafür z.B. einen Ordner <code>C:\KI-Champ</code> an).</li>
+</ol>
+<p>Der Code-Tab ist eine grafische Oberfläche, du brauchst kein Terminal.</p>
+</div>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-5-funktionstest">
+<h3 class="step" id="40-arbeitsplatz-win--schritt-5-funktionstest">Schritt 5 — Funktionstest</h3>
+<p>Stell im ausgewählten Ordner eine einfache Aufgabe, zum Beispiel: „Lies die Dateien in diesem Ordner und fasse sie kurz zusammen.&quot;</p>
+<blockquote><p>Wenn Claude antwortet, ist dein Setup einsatzbereit. Damit ist die Einrichtung abgeschlossen.</p></blockquote>
+<details class="meta"><summary>Falls etwas nicht funktioniert</summary>
+<ul>
+<li><strong>Der Code-Tab fehlt oder ist ausgegraut:</strong> Dein Seat ist vermutlich noch nicht korrekt zugewiesen. Melde dich bei der Person, die euren Team-Account verwaltet.</li>
+<li><strong>Die App meldet, dass Git fehlt:</strong> Git for Windows nachinstallieren (Schritt 1), danach die App schließen und neu starten.</li>
+<li><strong>Die Installation lässt sich nicht ausführen:</strong> Wahrscheinlich fehlen Administratorrechte. Hol die Person mit Adminrechten oder euren IT-Dienstleister dazu.</li>
+</ul>
+<p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
+</details>
+<details class="meta"><summary>Checkliste vor der ersten Session</summary>
+<ul>
+<li>Mit dem Team-Account in der Desktop-App angemeldet</li>
+<li>Git for Windows installiert</li>
+<li>Code-Tab geöffnet und ein Projektordner ausgewählt</li>
+<li>Funktionstest erfolgreich (Claude hat geantwortet)</li>
+</ul>
+</details>
+</div>
+</section>
 <section class="block" id="block-50-verbinden-gateway" data-block="50-verbinden-gateway" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 5 — Mit deiner VM verbinden</h2>
@@ -1448,7 +1448,7 @@ Files.Read  Files.ReadWrite</code></pre></div>
 
 <script>
 "use strict";
-var META = [{"id": "00-intro", "title": "Überblick", "part": "0", "when": []}, {"id": "10-vps-hostinger", "title": "Teil 1 — VM einrichten", "part": "1", "when": []}, {"id": "40-arbeitsplatz-hermes", "title": "Teil 2 — Hermes-Desktop-App installieren", "part": "2", "when": [{"k": "paket", "v": "hermes"}]}, {"id": "40-arbeitsplatz-mac", "title": "Teil 2 — Arbeitsplatz einrichten (macOS)", "part": "2", "when": [{"k": "os", "v": "mac"}, {"k": "paket", "v": "claude"}]}, {"id": "40-arbeitsplatz-win", "title": "Teil 2 — Arbeitsplatz einrichten (Windows)", "part": "2", "when": [{"k": "os", "v": "win"}, {"k": "paket", "v": "claude"}]}, {"id": "30-tenant-app-google", "title": "Teil 3 — Firmen-Login (Google Workspace)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "google"}]}, {"id": "30-tenant-app-m365", "title": "Teil 3 — Firmen-Login (Microsoft 365)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "m365"}]}, {"id": "35-anbindungen-m365", "title": "Teil 4 — Outlook & SharePoint anbinden", "part": "4", "when": [{"k": "tool", "v": "outlook|sharepoint"}]}, {"id": "tool-casavi", "title": "Teil 4 — casavi anbinden", "part": "4", "when": [{"k": "tool", "v": "casavi"}]}, {"id": "tool-messdienst", "title": "Was der Kunde bei seinen Messdienstleistern beantragen muss", "part": "4", "when": [{"k": "tool", "v": "messdienst"}]}, {"id": "50-verbinden-gateway", "title": "Teil 5 — Mit deiner VM verbinden", "part": "5", "when": [], "gate": "ready"}, {"id": "90-abschluss", "title": "Wie es weitergeht", "part": "9", "when": []}];
+var META = [{"id": "00-intro", "title": "Überblick", "part": "0", "when": []}, {"id": "10-vps-hostinger", "title": "Teil 1 — VM einrichten", "part": "1", "when": []}, {"id": "30-tenant-app-google", "title": "Teil 3 — Firmen-Login (Google Workspace)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "google"}]}, {"id": "30-tenant-app-m365", "title": "Teil 3 — Firmen-Login (Microsoft 365)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "m365"}]}, {"id": "35-anbindungen-m365", "title": "Teil 4 — Outlook & SharePoint anbinden", "part": "4", "when": [{"k": "tool", "v": "outlook|sharepoint"}]}, {"id": "tool-casavi", "title": "Teil 4 — casavi anbinden", "part": "4", "when": [{"k": "tool", "v": "casavi"}]}, {"id": "tool-messdienst", "title": "Was der Kunde bei seinen Messdienstleistern beantragen muss", "part": "4", "when": [{"k": "tool", "v": "messdienst"}]}, {"id": "40-arbeitsplatz-hermes", "title": "Teil 2 — Hermes-Desktop-App installieren", "part": "2", "when": [{"k": "paket", "v": "hermes"}]}, {"id": "40-arbeitsplatz-mac", "title": "Teil 2 — Arbeitsplatz einrichten (macOS)", "part": "2", "when": [{"k": "os", "v": "mac"}, {"k": "paket", "v": "claude"}]}, {"id": "40-arbeitsplatz-win", "title": "Teil 2 — Arbeitsplatz einrichten (Windows)", "part": "2", "when": [{"k": "os", "v": "win"}, {"k": "paket", "v": "claude"}]}, {"id": "50-verbinden-gateway", "title": "Teil 5 — Mit deiner VM verbinden", "part": "5", "when": [], "gate": "ready"}, {"id": "90-abschluss", "title": "Wie es weitergeht", "part": "9", "when": []}];
 /* Web3Forms-Empfaenger, zur Buildzeit aus admins/web3forms.list eingesetzt:
    {always: "<manager>", keys: {"<manager>": "<access-key>"}}. Access-Keys sind
    public by design (Alias auf ein Postfach, kein Secret). Ein Key = ein
@@ -2667,7 +2667,7 @@ function initRegForm(slot) {
     submitTo(to[0]).then(function () {
       var when = new Date().toLocaleDateString("de-DE");
       lsSet(storeKey + ":form", when);
-      showStatus("ok", "Gesendet ✓ — wir haben eure Registrierung erhalten und melden uns. Weiter geht's mit dem nächsten Schritt.");
+      showStatus("ok", "Gesendet ✓ — wir haben eure Registrierung erhalten. Teil 1 ist erledigt, weiter geht's mit Teil 3 (Firmen-Login).");
       btn.textContent = "Erneut senden";
       btn.disabled = false;
     }).catch(function () {

@@ -122,10 +122,6 @@ Protokoll unter `%LOCALAPPDATA%\hermes`.
 > v0.22.3 ohne Windows-Paket (offenes Issue NousResearch/hermes-agent#150104).
 > Wer so installiert, bekommt keine Updates; Hermes ≥ v0.22.5 auf der VM lehnt bei
 > Desktop ≤ 0.22.2 außerdem Chat archivieren/bearbeiten ab (`client_upgrade_required`).
-> Die Upstream-Doku nennt `.appinstaller` (signiertes MSIX-**Bundle**) wieder als
-> Weg, und die Canaries kommen inzwischen als `.msixbundle` — vor jeder Aussage an
-> einen Kunden den Stand des stable-Feeds neu prüfen (Release-Seite, Installations-
-> Doku), nicht aus dieser Notiz übernehmen.
 
 **Wechsel des Installationswegs ist eine Neuinstallation:** Sideload
 (`NousResearch.HermesBundled`), Store (`NousResearchInc.HermesAgent`) und
@@ -143,28 +139,10 @@ stuft das als verdächtig ein und beendet die App (dann Store). Scheitert er mit
 DIDN'T FINISH – dependency install failed“, ist das ein offener Upstream-Fehler
 mit je Rechner anderer Ursache (`bootstrap-installer.log` anfordern).
 
-**Terminalserver (mehrere Benutzer):** Windows Server hat keine Store-App, der
-Sideload-Feed hängt (siehe oben). Installieren lässt sich die Store-Fassung je
-Benutzer per `winget install 9PMXK8CZC7KR --source msstore` (bei einem Kunden
-auf Windows Server 2025 gelaufen); einen geprüften Update-Weg gibt es dort
-nicht — vor einer Zusage mit Nils klären. Vorher in jedem Fall den Altstand je
-Benutzer entfernen (`%LOCALAPPDATA%\hermes\hermes-agent`, Reste früherer
-Installationen in `%LOCALAPPDATA%\hermes` prüfen).
-
-**Lokales Gateway neben der Fernverbindung** (`python.exe … gateway run --quiet`
-aus dem Paket, Home `%LOCALAPPDATA%\hermes`, „No messaging platforms enabled“,
-kommt nach Beenden binnen Sekunden wieder): **offener Upstream-Fehler der App ab
-0.23**, auf Windows, macOS und Linux bestätigt — die VM kann es nicht abschalten.
-Seit 0.23 startet die App ihren lokalen Teil als eigenständiges Gateway (unter
-0.22 nicht, darum „lief vorher nicht“). Auslöser: gemerkte Chats von „Dieses
-Gerät“ (Hintergrundabfragen dorthin) und die Warmhalte-Schleife der App; ein
-veralteter lokaler Stand verstärkt es (Log `gateway restart exited 7`). Ein von
-der App gestartetes Gateway beendet sich nie von selbst. Kein Schalter, keine
-Umgebungsvariable, keine Richtlinie. Dem Kunden raten: **laufen lassen** (keine
-Jobs, keine Verbindungen nach außen, ~60–250 MB je Benutzer); Stopp-Schleifen
-per Skript nicht empfehlen. Stand vor jeder Antwort upstream prüfen (Issue-Suche
-„remote primary still starts a local gateway“). Der 409 bei `owner-backfill`
-im selben Log ist harmlos (fleet-ops-Troubleshooting).
+**Terminalserver (mehrere Benutzer):** Windows Server hat keinen Microsoft Store,
+der Sideload-Feed hängt (siehe oben). Einen signierten Weg mit Updates gibt es
+dort derzeit nicht — vor einer Zusage mit Nils klären. Vorher in jedem Fall den
+Eigenbau je Benutzer entfernen (`%LOCALAPPDATA%\hermes\hermes-agent`).
 
 **EDR-Ausnahme**, nur falls nach der Umstellung auf den Store noch nötig: keine
 Ordner- oder Hash-Ausnahme, sondern den Pfad unter
