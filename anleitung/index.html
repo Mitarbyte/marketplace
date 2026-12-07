@@ -278,6 +278,8 @@
     font: 0.92rem/1.4 var(--font-sans); color: var(--ink);
     background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   }
+  .ssf input[readonly] { color: var(--muted); background: var(--code-bg); cursor: default; }
+  .ssf-fest { margin: 0.3rem 0 0; font-size: 0.8rem; }
   .ssf input:focus, .ssf select:focus {
     outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent);
   }
@@ -1399,9 +1401,12 @@ Files.Read  Files.ReadWrite</code></pre></div>
     <label>Firmenname
       <input name="firma" type="text" autocomplete="organization">
     </label>
-    <label>Gewünschte User-Namen <span class="ssf-sub">(am einfachsten die Vornamen, durch Komma getrennt)</span>
-      <input name="users" type="text" placeholder="z.B. anna, jonas" autocomplete="off">
+    <label>Gewünschte User-Namen <span class="ssf-sub">(höchstens drei, am einfachsten die Vornamen)</span>
+      <input name="user1" type="text" data-user placeholder="z.B. anna" autocomplete="off">
+      <input name="user2" type="text" data-user placeholder="weiterer User (optional)" autocomplete="off">
+      <input name="user3" type="text" data-user placeholder="weiterer User (optional)" autocomplete="off">
     </label>
+    <p class="ssf-sub ssf-fest" hidden>Grau hinterlegte Namen haben wir schon mit euch festgelegt.</p>
     <div class="ssf-warn" data-warn="users" hidden></div>
     <label>IT-Ansprechpartner — Name
       <input name="it_name" type="text" autocomplete="name">
@@ -2481,7 +2486,13 @@ function initRegForm(slot) {
   var statusEl = form.querySelector(".ssf-status");
   var btn = form.querySelector(".ssf-btn");
   var warnEl = form.querySelector('[data-warn="users"]');
-  var fieldNames = ["firma", "users", "it_name", "it_mail", "idp", "vm_ip", "vm_host"];
+  var fieldNames = ["firma", "user1", "user2", "user3", "it_name", "it_mail", "idp", "vm_ip", "vm_host"];
+  /* Hoechstens drei User je Anleitung; Namen aus dem Link sind festgelegt
+     (readonly), nur die freien Felder fuellt der Kunde. */
+  var userInputs = Array.prototype.slice.call(form.querySelectorAll("[data-user]"));
+  function formUsers() {
+    return userInputs.map(function (el) { return el.value.trim(); }).filter(Boolean);
+  }
 
   /* IdP-Frage nur, wenn das Fragment keinen IdP mitbringt */
   if (origIdp) {
@@ -2491,13 +2502,18 @@ function initRegForm(slot) {
 
   /* Prefills aus der Config, gespeicherte Eingaben gewinnen */
   if (cfg.firma) form.elements.firma.value = cfg.firma;
-  var names = userNames();
-  if (names.length) form.elements.users.value = names.join(", ");
   var savedData = {};
   try { savedData = JSON.parse(lsGet(storeKey + ":formdata") || "{}"); } catch (e) {}
   fieldNames.forEach(function (n) {
     if (form.elements[n] && savedData[n]) form.elements[n].value = savedData[n];
   });
+  /* Nach den gespeicherten Eingaben: der Link gewinnt bei den festen Namen */
+  var fest = userNames().slice(0, userInputs.length);
+  fest.forEach(function (n, i) {
+    userInputs[i].value = n;
+    userInputs[i].readOnly = true;
+  });
+  if (fest.length) form.querySelector(".ssf-fest").hidden = false;
   initHostFields(form);
   form.elements.slug.value = cfg.slug || "";
 
@@ -2513,9 +2529,7 @@ function initRegForm(slot) {
 
   /* User-Namen: warn-only-Validierung (ss_valid_username) */
   function checkUsers() {
-    var bad = form.elements.users.value.split(",")
-      .map(function (s) { return s.trim(); })
-      .filter(function (s) { return s && !validUsername(s); });
+    var bad = formUsers().filter(function (s) { return !validUsername(s); });
     warnEl.hidden = !bad.length;
     warnEl.textContent = bad.length
       ? "Hinweis: '" + bad.join("', '") + "' ist kein gültiger User-Name "
@@ -2523,7 +2537,7 @@ function initRegForm(slot) {
         + "Buchstabe) — wir melden uns dann mit einem Vorschlag."
       : "";
   }
-  form.elements.users.addEventListener("input", checkUsers);
+  userInputs.forEach(function (el) { el.addEventListener("input", checkUsers); });
   checkUsers();
 
   function showStatus(kind, text) {
@@ -2541,8 +2555,7 @@ function initRegForm(slot) {
     e.preventDefault();
     var firma = form.elements.firma.value.trim();
     if (!firma) { showStatus("err", "Bitte mindestens den Firmennamen angeben."); return; }
-    var users = form.elements.users.value.split(",")
-      .map(function (s) { return s.trim(); }).filter(Boolean);
+    var users = formUsers();
     var idp = origIdp || (form.elements.idp ? form.elements.idp.value : "");
     var ip = form.elements.vm_ip.value.trim();
     var itContact = (form.elements.it_name.value.trim() + " " +

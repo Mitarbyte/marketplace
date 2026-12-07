@@ -360,10 +360,12 @@ ss_register() {
     done
 
     while :; do
-        ss_ask "Gewuenschte User-Namen, durch Komma getrennt (z.B. max, erika)" "$d_users"
+        ss_ask "Gewuenschte User-Namen, hoechstens drei, durch Komma getrennt (z.B. max, erika)" "$d_users"
         REG_USERS="$(printf '%s' "$SS_ANSWER" | tr ',' ' ' | tr -s ' ')"
         local ok=1 u
         [ -n "$(printf '%s' "$REG_USERS" | tr -d ' ')" ] || ok=0
+        # Wie das Formular der Anleitung: hoechstens drei User je Registrierung.
+        [ "$(printf '%s\n' $REG_USERS | grep -c .)" -le 3 ] || { echo "     Hoechstens drei User — weitere richten wir spaeter mit euch ein."; ok=0; }
         for u in $REG_USERS; do
             ss_valid_username "$u" || { echo "     '${u}' ist ungueltig (Kleinbuchstaben/Ziffern/Bindestrich, 2-31 Zeichen, beginnt mit Buchstabe)."; ok=0; }
         done
