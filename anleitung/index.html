@@ -1837,6 +1837,26 @@ function rebuildModel() {
     c.slides.forEach(function (s) { slideIndex[s.id] = slides.length; slides.push(s); });
     chapterFirst[c.id] = slideIndex[c.slides[0].id];
   });
+  numberChapters();
+}
+/* Mehrere sichtbare Kapitel mit demselben part (typisch Teil 4: Outlook &
+   SharePoint + casavi + weitere Tool-Bausteine) bekommen Buchstaben: 4a, 4b …
+   Allein stehende behalten die blanke Zahl; Sprung-Links adressieren weiter
+   den part (#teil=4 trifft das erste Kapitel). */
+function numberChapters() {
+  var count = {}, seen = {};
+  chapters.forEach(function (c) {
+    if (/^[1-8]$/.test(c.part)) count[c.part] = (count[c.part] || 0) + 1;
+  });
+  chapters.forEach(function (c) {
+    if (!/^[1-8]$/.test(c.part)) { c.no = ""; }
+    else if (count[c.part] > 1) {
+      seen[c.part] = (seen[c.part] || 0) + 1;
+      c.no = c.part + "abcdefgh".charAt(seen[c.part] - 1);
+    } else { c.no = c.part; }
+    var h2 = c.el && c.el.querySelector("h2.block-title");
+    if (h2) h2.textContent = fullTitle(c);
+  });
 }
 rebuildModel();
 
@@ -1959,7 +1979,7 @@ function go(id, fromHash) {
   current = idx;
   var s = slides[current];
   applyVisibility();
-  document.getElementById("pagetitle").textContent = s.chapter.title;
+  document.getElementById("pagetitle").textContent = fullTitle(s.chapter);
   ui.page = s.id;
   ui.visited[s.id] = true;
   saveUi();
@@ -1984,8 +2004,14 @@ function makeBadge(s, cls) {
    Topbar-Titel und Karten-Ueberschriften bleiben ungekuerzt. */
 var RE_PART = /^Teil\s+\d+\s*[—–-]\s*/;
 var RE_STEP = /^Schritt\s+([A-Z]?\d+)\s*[—–-]\s*/;
-function partNo(c) { return /^[1-8]$/.test(c.part) ? c.part : ""; }
+function partNo(c) { return c.no || ""; }
 function stripPart(title) { return String(title || "").replace(RE_PART, ""); }
+/* Titel mit eigener Nummer: "Teil 4 — casavi anbinden" -> "Teil 4b — …".
+   Regex hier literal, weil numberChapters() schon vor RE_PART laeuft. */
+function fullTitle(c) {
+  var re = /^Teil\s+\d+\s*[—–-]\s*/;
+  return c.no && re.test(c.title) ? "Teil " + c.no + " — " + c.title.replace(re, "") : c.title;
+}
 function stepKey(s) {
   var m = RE_STEP.exec(String(s.title || ""));
   if (m) return m[1];
@@ -2117,7 +2143,7 @@ var prevBtn = document.getElementById("prevbtn");
 var nextBtn = document.getElementById("nextbtn");
 var skipBtn = document.getElementById("skipbtn");
 var stateEl = document.getElementById("pagerstate");
-function partPrefix(c) { return /^[1-8]$/.test(c.part) ? "Teil " + c.part + " · " : ""; }
+function partPrefix(c) { return c.no ? "Teil " + c.no + " · " : ""; }
 function firstOpenRequired() {
   var req = allRequired();
   for (var i = 0; i < req.length; i++) if (!state[req[i].id]) return req[i];
@@ -2165,7 +2191,7 @@ function refresh() {
   hint.hidden = true;
   if (next && s) {
     var ht = "";
-    if (next.chapter !== s.chapter) ht = "Danach: " + next.chapter.title;
+    if (next.chapter !== s.chapter) ht = "Danach: " + fullTitle(next.chapter);
     else if (next.kind === "step") ht = "Danach: Schritt " + stepKey(next) + " — " + stripStep(next.title);
     if (ht) { hint.textContent = ht; hint.hidden = false; }
   }
@@ -2175,7 +2201,7 @@ function refresh() {
   } else if (next) {
     nextBtn.hidden = false;
     if (s.kind === "intro" && s.chapter.steps.length) nextBtn.textContent = "Los geht's →";
-    else if (next.chapter !== s.chapter) nextBtn.textContent = "Weiter: " + next.chapter.title + " →";
+    else if (next.chapter !== s.chapter) nextBtn.textContent = "Weiter: " + fullTitle(next.chapter) + " →";
     else nextBtn.textContent = "Weiter →";
   } else {
     nextBtn.hidden = true;
