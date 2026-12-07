@@ -548,7 +548,7 @@
 </div>
 <div class="slide" data-slide="step" data-step="10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular">
 <h3 class="step" id="10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular">Schritt 5 — Bei Mitarbyte anmelden (Formular)</h3>
-<p>Zum Schluss noch kurz Bescheid geben, dass eure VM bereit ist — direkt hier auf der Seite. Die Antworten (Firmenname, User-Namen z.B. <code><span class="ph" data-ph="USERS">imran, philip</span></code>, IT-Ansprechpartner, IP und Hostname aus <strong>hPanel → VPS → Übersicht</strong>) gehen als Nachricht an Mitarbyte; Passwörter oder andere Geheimnisse werden <strong>nicht</strong> abgefragt.</p>
+<p>Zum Schluss noch kurz Bescheid geben, dass eure VM bereit ist — direkt hier auf der Seite. Die Antworten (Firmenname, User-Namen z.B. <code><span class="ph" data-ph="USERS">anna, jonas</span></code>, IT-Ansprechpartner, IP und Hostname aus <strong>hPanel → VPS → Übersicht</strong>) gehen als Nachricht an Mitarbyte; Passwörter oder andere Geheimnisse werden <strong>nicht</strong> abgefragt.</p>
 <div class="ssform" data-form="registration"></div>
 <p>Das ist alles — wir übernehmen ab hier und melden uns, sobald alles läuft.</p>
 <details class="meta"><summary>Fallback: Registrierung im Browser-Terminal</summary>
@@ -815,7 +815,7 @@ CLIENT_SECRET  = GOCSPX-xxxxxxxxxxxxxxxxxxxx</code></pre></div>
 </ol>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh idp</code></pre></div>
 <ol start="3">
-<li>Das Skript fragt die Werte einzeln ab: <code>CLIENT_ID</code> und <code>CLIENT_SECRET</code> — die Secret-Eingabe bleibt unsichtbar, das ist Absicht. Zum Schluss <strong>pro Mitarbeiter die Google-Konto-E-Mail-Adresse</strong> (für die bei der Registrierung angegebenen User, z.B. <code><span class="ph" data-ph="USERS">imran, philip</span></code>).</li>
+<li>Das Skript fragt die Werte einzeln ab: <code>CLIENT_ID</code> und <code>CLIENT_SECRET</code> — die Secret-Eingabe bleibt unsichtbar, das ist Absicht. Zum Schluss <strong>pro Mitarbeiter die Google-Konto-E-Mail-Adresse</strong> (für die bei der Registrierung angegebenen User<span class="ph" data-ph="USERS_KLAMMER"></span>).</li>
 <li>Danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> <strong>kurz Bescheid geben</strong> („Teil 3 ist erledigt&quot;) — dann geht&#x27;s bei uns weiter. Tippfehler oder ein neues Secret? Einfach denselben Befehl noch einmal ausführen, er übernimmt die bisherigen Werte als Vorschlag.</li>
 </ol>
 <blockquote><p>Fallback, falls das Browser-Terminal partout nicht will: Werte ausnahmsweise über <a href="https://onetimesecret.com/" target="_blank" rel="noopener">onetimesecret.com</a> an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> schicken (den Clientschlüssel nie per normaler Mail) — das Terminal ist aber der Normalweg.</p></blockquote>
@@ -946,7 +946,7 @@ CLIENT_SECRET  = Xyz~aBcD.....EfGh</code></pre></div>
 </ol>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh idp</code></pre></div>
 <ol start="3">
-<li>Das Skript fragt die Werte einzeln ab (mit Prüfung auf Tippfehler): <code>TENANT_ID</code>, <code>CLIENT_ID</code>, <code>CLIENT_SECRET</code> — die Secret-Eingabe bleibt unsichtbar, das ist Absicht. Danach fragt es optional nach einer <code>application_id</code>: die braucht ihr nur, wenn Schritt A6 bei euch dabei war — sonst einfach Enter drücken. Zum Schluss <strong>pro Mitarbeiter die Login-E-Mail-Adresse</strong> (für die bei der Registrierung angegebenen User, z.B. <code><span class="ph" data-ph="USERS">imran, philip</span></code>) — exakt den <strong>UPN</strong> (die Anmelde-Adresse, mit der sich der Mitarbeiter bei Microsoft anmeldet), <strong>keine Alias-Adresse</strong>: sonst funktioniert der Login zwar, der Zugriff wird aber trotzdem mit 403 abgewiesen.</li>
+<li>Das Skript fragt die Werte einzeln ab (mit Prüfung auf Tippfehler): <code>TENANT_ID</code>, <code>CLIENT_ID</code>, <code>CLIENT_SECRET</code> — die Secret-Eingabe bleibt unsichtbar, das ist Absicht. Danach fragt es optional nach einer <code>application_id</code>: die braucht ihr nur, wenn Schritt A6 bei euch dabei war — sonst einfach Enter drücken. Zum Schluss <strong>pro Mitarbeiter die Login-E-Mail-Adresse</strong> (für die bei der Registrierung angegebenen User<span class="ph" data-ph="USERS_KLAMMER"></span>) — exakt den <strong>UPN</strong> (die Anmelde-Adresse, mit der sich der Mitarbeiter bei Microsoft anmeldet), <strong>keine Alias-Adresse</strong>: sonst funktioniert der Login zwar, der Zugriff wird aber trotzdem mit 403 abgewiesen.</li>
 <li>Zum Schluss <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> <strong>kurz Bescheid geben</strong> („Teil 3 ist erledigt&quot;) — dann geht&#x27;s bei uns weiter. Tippfehler oder ein neues Secret? Einfach denselben Befehl noch einmal ausführen, er übernimmt die bisherigen Werte als Vorschlag.</li>
 </ol>
 <blockquote><p>Fallback, falls das Browser-Terminal partout nicht will: Werte ausnahmsweise über <a href="https://onetimesecret.com/" target="_blank" rel="noopener">onetimesecret.com</a> an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> schicken (das <code>CLIENT_SECRET</code> nie per normaler Mail) — das Terminal ist aber der Normalweg.</p></blockquote>
@@ -1106,7 +1106,7 @@ Files.Read  Files.ReadWrite</code></pre></div>
 </ol>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh m365</code></pre></div>
 <ol start="3">
-<li>Das Skript fragt der Reihe nach: <code>TENANT_ID</code> (Vorschlag aus Teil 3, falls vorhanden), <code>CLIENT_ID</code>, <code>CLIENT_SECRET</code> (die Eingabe bleibt unsichtbar), ob Outlook und SharePoint angebunden werden, die <strong>Site-Adressen</strong> und ob die KI dort nur lesen darf, <strong>pro Mitarbeiter</strong> (<span class="ph" data-ph="USERS">imran, philip</span>) die geteilten Postfächer und zum Schluss das Assistenten-Postfach samt der Mitarbeiter, die es nutzen.</li>
+<li>Das Skript fragt der Reihe nach: <code>TENANT_ID</code> (Vorschlag aus Teil 3, falls vorhanden), <code>CLIENT_ID</code>, <code>CLIENT_SECRET</code> (die Eingabe bleibt unsichtbar), ob Outlook und SharePoint angebunden werden, die <strong>Site-Adressen</strong> und ob die KI dort nur lesen darf, <strong>pro Mitarbeiter</strong><span class="ph" data-ph="USERS_KLAMMER"></span> die geteilten Postfächer und zum Schluss das Assistenten-Postfach samt der Mitarbeiter, die es nutzen.</li>
 <li>Danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> <strong>kurz Bescheid geben</strong> („Teil 4 ist erledigt&quot;). Neue Site oder neues Secret? Einfach denselben Befehl noch einmal ausführen, er übernimmt die bisherigen Werte als Vorschlag.</li>
 </ol>
 <blockquote><p>Fallback, falls das Browser-Terminal nicht will: Werte ausnahmsweise über <a href="https://onetimesecret.com/" target="_blank" rel="noopener">onetimesecret.com</a> an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> schicken, das <code>CLIENT_SECRET</code> nie per normaler Mail.</p></blockquote>
@@ -1133,6 +1133,40 @@ Files.Read  Files.ReadWrite</code></pre></div>
 <li>Geteilte Postfächer: Vollzugriff + Senden als für die Mitarbeiter.</li>
 <li>Werte auf der VM hinterlegen: <code>bash /root/mitarbyte.sh m365</code>, danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> Bescheid geben. Jeder Mitarbeiter meldet sich in Teil 5 einmal bei Outlook an.</li>
 </ol>
+</details>
+</div>
+</section>
+<section class="block" id="block-tool-casavi" data-block="tool-casavi" hidden>
+<div class="slide" data-slide="intro">
+<h2 class="block-title">Teil 4 — casavi anbinden</h2>
+<p>Damit die KI mit euren casavi-Vorgängen arbeiten kann, braucht Mitarbyte einen <strong>API-Schlüssel</strong> aus casavi. Das macht <strong>einmalig ein casavi-Admin</strong>, Zeitaufwand etwa 5 Minuten. Du kannst diesen Teil vor oder nach der Einrichtung der VM erledigen.</p>
+</div>
+<div class="slide" data-slide="step" data-step="tool-casavi--api-zugangsdaten-erzeugen">
+<h3 class="step" id="tool-casavi--api-zugangsdaten-erzeugen">API-Zugangsdaten erzeugen</h3>
+<ol>
+<li>In casavi mit einem Konto anmelden, das Administrationsrechte hat.</li>
+<li><strong>Administration → API-Zugangsdaten</strong> öffnen und neue Zugangsdaten anlegen. Als Namen zum Beispiel <code>Mitarbyte KI-OS</code>.</li>
+<li>Den <strong>API-Key</strong> und das <strong>API-Secret</strong> kopieren. Das Secret zeigt casavi meist nur einmal an.</li>
+</ol>
+<blockquote><p>Fehlt der Menüpunkt „API-Zugangsdaten“? Dann schaltet ihn der casavi-Support für euren Mandanten frei.</p></blockquote>
+</div>
+<div class="slide" data-slide="step" data-step="tool-casavi--schluessel-sicher-uebergeben">
+<h3 class="step" id="tool-casavi--schluessel-sicher-uebergeben">Schlüssel sicher übergeben</h3>
+<ol>
+<li>Key und Secret zusammen in <a href="https://onetimesecret.com/" target="_blank" rel="noopener">onetimesecret.com</a> einfügen und einen <strong>Einmal-Link</strong> erzeugen.</li>
+<li>Nur diesen Link an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> schicken. <strong>Key und Secret nie direkt per Mail oder Chat</strong>, sonst bitte neue Zugangsdaten erzeugen und die alten löschen.</li>
+</ol>
+<p>Mitarbyte trägt den Schlüssel auf eurer VM ein. Die Mitarbeiter müssen sich bei casavi nicht extra anmelden.</p>
+<details class="meta"><summary>Was die KI in casavi darf</summary>
+<ul>
+<li>Der Schlüssel gilt technisch für euren ganzen casavi-Mandanten. Was die KI damit tun darf, legt Mitarbyte auf der VM fest, auf Wunsch je Mitarbeiter: nur lesen (Vorgänge, Objekte, Einheiten, Kontakte, Kommentare, Aufträge) oder auch schreiben.</li>
+<li>Schreiben (z. B. Kommentare oder Aufträge) schalten wir nur frei, wenn ihr das mit uns vereinbart habt.</li>
+</ul>
+</details>
+<details class="meta"><summary>Zugang jederzeit entziehbar</summary>
+<ul>
+<li>In casavi unter <strong>Administration → API-Zugangsdaten</strong> den Eintrag <code>Mitarbyte KI-OS</code> löschen. Die KI hat dann sofort keinen Zugriff mehr auf casavi, alles andere läuft weiter.</li>
+</ul>
 </details>
 </div>
 </section>
@@ -1187,7 +1221,7 @@ Files.Read  Files.ReadWrite</code></pre></div>
 <div class="slide" data-slide="gate" data-gate="ready">
 <h3 class="gate">Deine VM wird gerade eingerichtet</h3>
 <p>Teil 5 ist noch gesperrt. Mitarbyte richtet die VM von <span class="ph" data-ph="FIRMA">euer Unternehmen</span> gerade ein: Betriebssystem, KI-OS-Plattform und einen Arbeitsbereich für jeden Mitarbeiter.</p>
-<p>Ist das fertig, meldet sich dein Onboarding-Manager bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>, und du bekommst deine persönliche Nachricht mit den Zugangsdaten.</p>
+<p>Ist das fertig, meldet sich <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> bei dir mit deiner persönlichen Nachricht und den Zugangsdaten.</p>
 <p><strong>Diese Seite schaltet Teil 5 dann von selbst frei.</strong> Du bekommst keinen neuen Link, sondern öffnest diesen hier einfach später nochmal.</p>
 <p>Bis dahin kannst du <a class="jump" data-teil="2" href="#">Teil 2 (dein Arbeitsplatz)</a> schon erledigen.</p>
 </div>
@@ -1326,7 +1360,7 @@ Files.Read  Files.ReadWrite</code></pre></div>
 <h2 class="block-title">Wie es weitergeht</h2>
 <p>Sobald die Nachricht aus der VM-Registrierung bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> liegt, übernehmen wir:</p>
 <ol>
-<li>Wir richten die VM ein: Betriebssystem-Härtung, KI-OS-Plattform und einen Arbeitsbereich für jeden Mitarbeiter (<span class="ph" data-ph="USERS">imran, philip</span>).</li>
+<li>Wir richten die VM ein: Betriebssystem-Härtung, KI-OS-Plattform und einen Arbeitsbereich für jeden Mitarbeiter<span class="ph" data-ph="USERS_KLAMMER"></span>.</li>
 <li>Jeder Mitarbeiter bekommt seine Zugangsdaten in einer kurzen persönlichen Nachricht. Wie es für ihn weitergeht, steht in <a class="jump" data-teil="5" href="#">Teil 5 dieser Anleitung</a> („Mit deiner VM verbinden&quot;): je nach Setup ein Browser-Link mit eurem Firmen-Login oder eine kurze Einrichtung auf dem eigenen Gerät. Bis die VM steht, ist Teil 5 gesperrt und schaltet sich dann von selbst frei. Der Link bleibt derselbe.</li>
 <li>Wir melden uns für die erste gemeinsame Session. Dort richten wir das Unternehmenswissen ein und gehen die ersten Arbeitsabläufe durch.</li>
 </ol>
@@ -1366,7 +1400,7 @@ Files.Read  Files.ReadWrite</code></pre></div>
       <input name="firma" type="text" autocomplete="organization">
     </label>
     <label>Gewünschte User-Namen <span class="ssf-sub">(am einfachsten die Vornamen, durch Komma getrennt)</span>
-      <input name="users" type="text" placeholder="z.B. imran, philip" autocomplete="off">
+      <input name="users" type="text" placeholder="z.B. anna, jonas" autocomplete="off">
     </label>
     <div class="ssf-warn" data-warn="users" hidden></div>
     <label>IT-Ansprechpartner — Name
@@ -1409,7 +1443,7 @@ Files.Read  Files.ReadWrite</code></pre></div>
 
 <script>
 "use strict";
-var META = [{"id": "00-intro", "title": "Überblick", "part": "0", "when": []}, {"id": "10-vps-hostinger", "title": "Teil 1 — VM einrichten", "part": "1", "when": []}, {"id": "40-arbeitsplatz-hermes", "title": "Teil 2 — Hermes-Desktop-App installieren", "part": "2", "when": [{"k": "paket", "v": "hermes"}]}, {"id": "40-arbeitsplatz-mac", "title": "Teil 2 — Arbeitsplatz einrichten (macOS)", "part": "2", "when": [{"k": "os", "v": "mac"}, {"k": "paket", "v": "claude"}]}, {"id": "40-arbeitsplatz-win", "title": "Teil 2 — Arbeitsplatz einrichten (Windows)", "part": "2", "when": [{"k": "os", "v": "win"}, {"k": "paket", "v": "claude"}]}, {"id": "30-tenant-app-google", "title": "Teil 3 — Firmen-Login (Google Workspace)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "google"}]}, {"id": "30-tenant-app-m365", "title": "Teil 3 — Firmen-Login (Microsoft 365)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "m365"}]}, {"id": "35-anbindungen-m365", "title": "Teil 4 — Outlook & SharePoint anbinden", "part": "4", "when": [{"k": "tool", "v": "outlook|sharepoint"}]}, {"id": "tool-messdienst", "title": "Was der Kunde bei seinen Messdienstleistern beantragen muss", "part": "4", "when": [{"k": "tool", "v": "messdienst"}]}, {"id": "50-verbinden-gateway", "title": "Teil 5 — Mit deiner VM verbinden", "part": "5", "when": [], "gate": "ready"}, {"id": "90-abschluss", "title": "Wie es weitergeht", "part": "9", "when": []}];
+var META = [{"id": "00-intro", "title": "Überblick", "part": "0", "when": []}, {"id": "10-vps-hostinger", "title": "Teil 1 — VM einrichten", "part": "1", "when": []}, {"id": "40-arbeitsplatz-hermes", "title": "Teil 2 — Hermes-Desktop-App installieren", "part": "2", "when": [{"k": "paket", "v": "hermes"}]}, {"id": "40-arbeitsplatz-mac", "title": "Teil 2 — Arbeitsplatz einrichten (macOS)", "part": "2", "when": [{"k": "os", "v": "mac"}, {"k": "paket", "v": "claude"}]}, {"id": "40-arbeitsplatz-win", "title": "Teil 2 — Arbeitsplatz einrichten (Windows)", "part": "2", "when": [{"k": "os", "v": "win"}, {"k": "paket", "v": "claude"}]}, {"id": "30-tenant-app-google", "title": "Teil 3 — Firmen-Login (Google Workspace)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "google"}]}, {"id": "30-tenant-app-m365", "title": "Teil 3 — Firmen-Login (Microsoft 365)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "m365"}]}, {"id": "35-anbindungen-m365", "title": "Teil 4 — Outlook & SharePoint anbinden", "part": "4", "when": [{"k": "tool", "v": "outlook|sharepoint"}]}, {"id": "tool-casavi", "title": "Teil 4 — casavi anbinden", "part": "4", "when": [{"k": "tool", "v": "casavi"}]}, {"id": "tool-messdienst", "title": "Was der Kunde bei seinen Messdienstleistern beantragen muss", "part": "4", "when": [{"k": "tool", "v": "messdienst"}]}, {"id": "50-verbinden-gateway", "title": "Teil 5 — Mit deiner VM verbinden", "part": "5", "when": [], "gate": "ready"}, {"id": "90-abschluss", "title": "Wie es weitergeht", "part": "9", "when": []}];
 /* Web3Forms-Empfaenger, zur Buildzeit aus admins/web3forms.list eingesetzt:
    {always: "<manager>", keys: {"<manager>": "<access-key>"}}. Access-Keys sind
    public by design (Alias auf ein Postfach, kein Secret). Ein Key = ein
@@ -1617,6 +1651,9 @@ function phValue(name) {
     case "FIRMA": return cfg.firma || null;
     case "ANSPRECHPARTNER": return cfg.ansprechpartner || null;
     case "USERS": return names.length ? names.join(", ") : null;
+    /* Klammerzusatz hinter „jeder Mitarbeiter“: ohne Namen leer, damit kein
+       Beispielname wie eine Tatsache dasteht. */
+    case "USERS_KLAMMER": return names.length ? " (" + names.join(", ") + ")" : "";
     case "MANAGERS": return mgrEffective().join(",") || null;
     case "VM_PLAN":
       if (cfg.plan) return cfg.plan;
