@@ -28,7 +28,9 @@
 #                        IdP-Typ + User-Namen interaktiv abgefragt.
 #   m365                 Anleitung Teil 4: Outlook/SharePoint-App (Tenant-/
 #                        Client-ID, Client-Secret via read -s), SharePoint-
-#                        Sites + nur-lesen, geteilte Postfaecher je User,
+#                        Sites + nur-lesen (SHAREPOINT_AUTH=delegiert fuer
+#                        neue Einrichtungen, Bestand ohne den Schluessel
+#                        bleibt app-only), geteilte Postfaecher je User,
 #                        optional Assistenten-Postfach → root-only m365.env +
 #                        mailboxes-m365.txt. Secret bleibt auf der VM wie bei
 #                        idp; `ki-os-fleet intake pull` + `mcp enable` holen
@@ -584,13 +586,14 @@ ss_m365() {
     echo ""
 
     # Defaults: Re-Run aus m365.env, Tenant sonst aus Teil 3 (idp.env)
-    local d_tenant d_client d_secret d_tools d_sites d_ro d_asst d_asst_users idp_client
+    local d_tenant d_client d_secret d_tools d_sites d_ro d_sp_auth d_asst d_asst_users idp_client
     d_tenant="$(ss_env_get "$SS_M365" TENANT_ID)"
     d_client="$(ss_env_get "$SS_M365" CLIENT_ID)"
     d_secret="$(ss_env_get "$SS_M365" CLIENT_SECRET)"
     d_tools="$(ss_env_get "$SS_M365" TOOLS)"
     d_sites="$(ss_env_get "$SS_M365" SHAREPOINT_SITES)"
     d_ro="$(ss_env_get "$SS_M365" SHAREPOINT_READONLY)"
+    d_sp_auth="$(ss_env_get "$SS_M365" SHAREPOINT_AUTH)"
     d_asst="$(ss_env_get "$SS_M365" ASSISTANT_MAILBOX)"
     d_asst_users="$(ss_env_get "$SS_M365" ASSISTANT_USERS)"
     idp_client="$(ss_env_get "$SS_IDP" CLIENT_ID)"
@@ -639,9 +642,13 @@ ss_m365() {
     [ "$want_ol" = 1 ] && tools="outlook"
     [ "$want_sp" = 1 ] && tools="${tools:+${tools},}sharepoint"
 
-    # SharePoint: Sites + nur lesen
-    local sites="" readonly_v="" site bad
+    # SharePoint: Sites + nur lesen. Zugriff delegiert (Login je Mitarbeiter, wie
+    # Outlook) fuer neue Einrichtungen; eine m365.env ohne SHAREPOINT_AUTH ist
+    # Bestand (app-only mit Sites.Selected) und bleibt es — kein Re-Run schaltet um.
+    local sites="" readonly_v="" sp_auth="" site bad
     if [ "$want_sp" = 1 ]; then
+        sp_auth="${d_sp_auth:-delegiert}"
+        [ -z "$d_sp_auth" ] && [ -f "$SS_M365" ] && sp_auth=app
         echo ""
         while :; do
             ss_ask "SharePoint-Sites aus eurer Tabelle, durch Komma getrennt (https://<firma>.sharepoint.com/sites/<Name>; Startseite = nur https://<firma>.sharepoint.com)" "$d_sites"
@@ -655,7 +662,9 @@ ss_m365() {
         done
         local d_ro_yn=j
         [ "$d_ro" = "false" ] && d_ro_yn=n
-        if ss_ask_yn "Soll die KI dort nur lesen (keine Dateien anlegen/aendern)? Muss zur Freigabe im Graph Explorer passen" "$d_ro_yn"; then
+        local ro_hint="Muss zur Berechtigung der App passen (Sites.Read.All = nur lesen)"
+        [ "$sp_auth" = app ] && ro_hint="Muss zur Freigabe im Graph Explorer passen"
+        if ss_ask_yn "Soll die KI dort nur lesen (keine Dateien anlegen/aendern)? ${ro_hint}" "$d_ro_yn"; then
             readonly_v=true
         else
             readonly_v=false
@@ -738,6 +747,7 @@ ss_m365() {
         echo "TOOLS=${tools}"
         [ -n "$sites" ] && echo "SHAREPOINT_SITES=${sites}"
         [ -n "$readonly_v" ] && echo "SHAREPOINT_READONLY=${readonly_v}"
+        [ -n "$sp_auth" ] && echo "SHAREPOINT_AUTH=${sp_auth}"
         [ -n "$asst" ] && echo "ASSISTANT_MAILBOX=${asst}"
         [ -n "$asst" ] && echo "ASSISTANT_USERS=${asst_users}"
     } > "$SS_M365"
@@ -750,6 +760,9 @@ ss_m365() {
     if [ "$want_ol" = 1 ]; then
         echo "     Outlook: jeder Mitarbeiter sagt nach der Einrichtung seinem Assistenten"
         echo "     \"Melde mich bei Outlook an\" (Teil 5) — nacheinander, nicht gleichzeitig."
+    fi
+    if [ "$sp_auth" = delegiert ]; then
+        echo "     SharePoint: ebenso einmal \"Melde mich bei SharePoint an\" (Teil 5)."
     fi
     echo ""
     echo "Fertig! Gib deinem Mitarbyte-Ansprechpartner kurz Bescheid — dann geht's bei uns weiter."
