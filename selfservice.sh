@@ -13,7 +13,7 @@
 #                        Bootstrap-Keys fuegt der Kunde im Hostinger-OS-Setup
 #                        ein). Dieser Modus bleibt fuer Kunden, bei denen
 #                        Formular oder Key-Feld nicht funktionieren:
-#                        Guards (root, Ubuntu 22.04/24.04 hard, E5-Groesse
+#                        Guards (root, Ubuntu 22.04/24.04/26.04 hard, E5-Groesse
 #                        weich) → Bootstrap-Keys append-dedupe nach
 #                        /root/.ssh/authorized_keys → Kurz-Interview →
 #                        /opt/mitarbyte/selfservice/registration.json →
@@ -129,9 +129,18 @@ ss_valid_sp_site() {
 
 # Postfach-Adresse → Instanz-Slug (Local-Part, a-z0-9-). Byte-identisch zu
 # _mcp_mailbox_slug in scripts/fleet-lib/mcp.sh (tests/mcp.bats haelt beide fest).
+# Arg 2 (optional): alle Postfach-Adressen; gleicher Local-Part → Slug + ganze Domain.
 ss_mailbox_slug() {
-    printf '%s' "${1%%@*}" | tr '[:upper:]' '[:lower:]' \
-        | sed -e 's/[^a-z0-9]\{1,\}/-/g' -e 's/^-\{1,\}//' -e 's/-\{1,\}$//'
+    local a s o
+    a="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+    s="$(printf '%s' "${a%%@*}" | sed -e 's/[^a-z0-9]\{1,\}/-/g' -e 's/^-\{1,\}//' -e 's/-\{1,\}$//')"
+    for o in $(printf '%s' "${2:-}" | tr '[:upper:]' '[:lower:]'); do
+        [ "$o" != "$a" ] || continue
+        [ "$(printf '%s' "${o%%@*}" | sed -e 's/[^a-z0-9]\{1,\}/-/g' -e 's/^-\{1,\}//' -e 's/-\{1,\}$//')" = "$s" ] || continue
+        s="${s}-$(printf '%s' "${a#*@}" | sed -e 's/[^a-z0-9]\{1,\}/-/g' -e 's/^-\{1,\}//' -e 's/-\{1,\}$//')"
+        break
+    done
+    printf '%s' "$s"
 }
 
 # Firmenname → Slug-Vorschlag (Umlaute transliteriert, Rest → '-')
@@ -143,14 +152,14 @@ ss_slugify() {
 
 # --- Guards ------------------------------------------------------------------
 
-# OS pruefen: stdout "<id>-<version>", rc 0 nur bei Ubuntu 22.04/24.04.
+# OS pruefen: stdout "<id>-<version>", rc 0 nur bei Ubuntu 22.04/24.04/26.04.
 ss_os_check() {
     local f="${1:-${SELFSERVICE_OS_RELEASE:-/etc/os-release}}" id ver
     id="$(sed -n 's/^ID=//p' "$f" 2>/dev/null | tr -d '"' | head -1)"
     ver="$(sed -n 's/^VERSION_ID=//p' "$f" 2>/dev/null | tr -d '"' | head -1)"
     printf '%s-%s' "${id:-unbekannt}" "${ver:-?}"
     case "${id}-${ver}" in
-        ubuntu-22.04|ubuntu-24.04) return 0 ;;
+        ubuntu-22.04|ubuntu-24.04|ubuntu-26.04) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -692,7 +701,8 @@ ss_m365() {
                     if ! ss_valid_email "$mb"; then
                         echo "     '${mb}' sieht nicht nach einer E-Mail-Adresse aus."; bad=1; continue
                     fi
-                    slug="$(ss_mailbox_slug "$mb")"
+                    # gegen alle bisher genannten Postfaecher: gleicher Local-Part → Slug mit Domain
+                    slug="$(ss_mailbox_slug "$mb" "$(printf '%s' "$mb_lines" | awk '{print $2}') $(printf '%s' "$list" | tr ',' ' ')")"
                     case "$taken" in *" ${slug} "*)
                         echo "     '${mb}' ergibt den Kurznamen '${slug}' — der ist schon ein Mitarbeiter-Name oder reserviert."; bad=1; continue ;;
                     esac
@@ -805,9 +815,9 @@ main() {
     if [ "$mode" = "register" ]; then
         local osdesc
         if ! osdesc="$(ss_os_check)"; then
-            echo "FEHLER: Diese VM laeuft '${osdesc}' — unterstuetzt sind Ubuntu 22.04 und 24.04 LTS." >&2
+            echo "FEHLER: Diese VM laeuft '${osdesc}' — unterstuetzt sind Ubuntu 22.04, 24.04 und 26.04 LTS." >&2
             echo "" >&2
-            echo "So beheben: hPanel → VPS → Betriebssystem → 'Ubuntu 24.04 LTS' (Kategorie" >&2
+            echo "So beheben: hPanel → VPS → Betriebssystem → 'Ubuntu 26.04 LTS' (Kategorie" >&2
             echo "'Betriebssystem ohne Panel') neu installieren, danach diesen Befehl erneut" >&2
             echo "ausfuehren. Achtung: Neuinstallation loescht alle Daten auf der VM." >&2
             exit 1
