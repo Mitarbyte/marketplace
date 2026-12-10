@@ -72,6 +72,21 @@
   .sb-head { padding: 1.15rem 1.1rem 0.9rem; border-bottom: 1px solid var(--sb-line); }
   .sb-head img.logo { display: block; width: 148px; max-width: 100%; height: auto; }
   .sb-sub { margin-top: 0.5rem; font-size: 0.8rem; color: var(--sb-muted); font-family: var(--font-display); }
+  /* Etappenleiste: ein Segment je Teil — erledigt = gruen, als Naechstes =
+     Akzent, gesperrt = gestrichelt. Zeigt ohne Worte, dass Teil 1 nicht alles ist. */
+  .sb-prog { margin-top: 0.85rem; }
+  .sb-prog-label { font-size: 0.78rem; color: var(--sb-fg); font-variant-numeric: tabular-nums; margin-bottom: 0.35rem; }
+  .sb-segs { display: flex; gap: 3px; }
+  .sb-segs > span { flex: 1; height: 6px; border-radius: 3px; background: var(--sb-surface-2); }
+  .sb-segs > span.done { background: var(--sb-ok); }
+  .sb-segs > span.next { background: var(--sb-accent); opacity: 0.55; }
+  .sb-segs > span.locked { background: none; border: 1px dashed var(--sb-muted); height: 4px; }
+  .nav-next {
+    display: inline-block; margin-top: 0.25rem; padding: 0 0.4rem; border-radius: 999px;
+    font: 600 0.62rem/1.5 var(--font-sans); letter-spacing: 0.02em;
+    background: var(--sb-accent); color: var(--sb-bg);
+  }
+  button.navitem.next .nav-ico { border-color: var(--sb-accent); color: var(--sb-accent); }
   nav#pagenav { flex: 1; padding: 0.7rem 0.55rem; }
   button.navitem {
     display: flex; align-items: center; gap: 0.55rem; width: 100%;
@@ -98,6 +113,9 @@
     border-color: var(--sb-ok); background: var(--sb-ok); color: var(--sb-bg);
   }
   button.navitem.done .nav-ico::before { content: "✓"; font-weight: 700; }
+  /* nummerierte Teile: Haken statt Ziffer (sonst „✓1") */
+  button.navitem.done .nav-ico { font-size: 0; }
+  button.navitem.done .nav-ico::before { font-size: 11px; }
   button.navitem.done .nav-ico:empty::after { content: none; }
   .nav-title { flex: 1; min-width: 0; }
   /* Mini-Fortschritt unter dem Kapiteltitel (nur Kapitel mit Schritten) */
@@ -350,6 +368,13 @@
   button.ovcard.done .ov-ico { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-size: 0; }
   button.ovcard.done .ov-ico::before { content: "✓"; font-weight: 700; font-size: 11px; }
   button.ovcard.done .ov-title { color: var(--muted); font-weight: 500; }
+  button.ovcard.next { border: 2px solid var(--accent); }
+  button.ovcard.next .ov-ico { border-color: var(--accent); color: var(--accent); }
+  .ov-next {
+    flex: none; padding: 0.05rem 0.5rem; border-radius: 999px;
+    font: 600 0.72rem/1.5 var(--font-sans); background: var(--accent); color: var(--accent-ink);
+  }
+  button.ovcard.done .ov-steps { color: var(--accent); font-weight: 600; }
   #rolebox .chooser { margin-top: 1.1rem; border-color: var(--accent); }
 
   /* ---- Video-Kachel (Click-to-load; Navy-Tokens, in Light/Dark identisch) ---- */
@@ -476,6 +501,10 @@
   <div class="sb-head">
     <img class="logo" src="data:image/png;base64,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" alt="Mitarbyte">
     <div class="sb-sub" id="sbsub">Technische Einrichtung</div>
+    <div class="sb-prog" id="sbprog" hidden>
+      <div class="sb-prog-label" id="sbproglabel"></div>
+      <div class="sb-segs" id="sbsegs"></div>
+    </div>
   </div>
   <nav id="pagenav" aria-label="Teile der Anleitung"></nav>
 </aside>
@@ -497,7 +526,15 @@
 <section class="block" id="block-00-intro" data-block="00-intro" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">KI-OS einrichten — <span class="ph" data-ph="FIRMA">euer Unternehmen</span></h2>
-<p>Willkommen! Diese Seite führt euch durch die technische Einrichtung eures KI-OS — zugeschnitten auf euer Setup: Links stehen nur die Teile, die euch betreffen. <strong>Jeder Schritt ist eine eigene Seite</strong> — unten „Erledigt &amp; weiter&quot; hakt ihn ab und blättert zum nächsten. Euer Fortschritt wird im Browser gespeichert und bleibt auch nach einem Neustart erhalten. Die Teile lassen sich in beliebiger Reihenfolge und von verschiedenen Personen bearbeiten: Wählt unten, was ihr einrichtet — die IT-Seite (VM, Firmen-Login, Anbindungen) oder den eigenen Arbeitsplatz — dann bleiben nur die passenden Teile übrig.</p>
+<p>Willkommen! Diese Seite führt euch durch die technische Einrichtung eures KI-OS — zugeschnitten auf euer Setup: Links stehen nur die Teile, die euch betreffen. <strong>Jeder Schritt ist eine eigene Seite</strong> — unten „Erledigt &amp; weiter&quot; hakt ihn ab und blättert zum nächsten. Euer Fortschritt wird im Browser gespeichert und bleibt auch nach einem Neustart erhalten.</p>
+<p>Die Einrichtung läuft in vier Etappen, das Registrierungs-Formular am Ende von Teil 1 schließt die erste ab:</p>
+<ol>
+<li><strong>Teil 1 — VM einrichten:</strong> eine Person für die ganze Firma, endet mit dem Registrierungs-Formular.</li>
+<li><strong>Teil 3 und Teil 4 — Firmen-Login und Anbindungen:</strong> euer IT-Admin, einmal für die ganze Firma. Ohne Teil 3 können wir die VM nicht einrichten.</li>
+<li><strong>Wir richten eure VM ein</strong> und schicken jedem Mitarbeiter seine Zugangsdaten.</li>
+<li><strong>Teil 2 und Teil 5 — App und Verbinden:</strong> jeder Mitarbeiter für sich. Teil 2 geht schon vorher, Teil 5 schaltet sich frei, sobald eure VM steht.</li>
+</ol>
+<p>Die Teile können verschiedene Personen bearbeiten: Wählt unten, was ihr einrichtet — die IT-Seite (VM, Firmen-Login, Anbindungen) oder den eigenen Arbeitsplatz — dann bleiben nur die passenden Teile übrig.</p>
 <p>Bei Fragen oder wenn etwas hakt: einfach bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> melden — lieber einmal zu früh als eine Stunde festhängen.</p>
 </div>
 </section>
@@ -550,9 +587,9 @@
 </div>
 <div class="slide" data-slide="step" data-step="10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular">
 <h3 class="step" id="10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular">Schritt 5 — Bei Mitarbyte anmelden (Formular)</h3>
-<p>Zum Schluss noch kurz Bescheid geben, dass eure VM bereit ist — direkt hier auf der Seite. Die Antworten (Firmenname, User-Namen z.B. <code><span class="ph" data-ph="USERS">anna, jonas</span></code>, IT-Ansprechpartner, IP und Hostname aus <strong>hPanel → VPS → Übersicht</strong>) gehen als Nachricht an Mitarbyte; Passwörter oder andere Geheimnisse werden <strong>nicht</strong> abgefragt.</p>
+<p>Als letzter Schritt von Teil 1 gebt ihr uns Bescheid, dass eure VM bereit ist — direkt hier auf der Seite. Die Antworten (Firmenname, User-Namen z.B. <code><span class="ph" data-ph="USERS">anna, jonas</span></code>, IT-Ansprechpartner, IP und Hostname aus <strong>hPanel → VPS → Übersicht</strong>) gehen als Nachricht an Mitarbyte; Passwörter oder andere Geheimnisse werden <strong>nicht</strong> abgefragt.</p>
 <div class="ssform" data-form="registration"></div>
-<p>Damit ist <strong>Teil 1 erledigt</strong> — aber noch nicht die ganze Einrichtung. Weiter geht es mit <strong>Teil 3 — Firmen-Login</strong>: den macht euer Microsoft-365- bzw. Google-Admin (gebt ihm diese Seite weiter, falls ihr das nicht selbst seid). Ohne Teil 3 können wir eure VM nicht fertig einrichten.</p>
+<blockquote><p><strong>Mit dem Formular ist Teil 1 erledigt, aber noch nicht die Einrichtung.</strong> Als Nächstes ist euer Microsoft-365- bzw. Google-Admin dran: <a class="jump" data-teil="3" href="#">Teil 3 — Firmen-Login</a> und, falls ihr Outlook, SharePoint oder weitere Systeme anbindet, Teil 4. Gebt ihm diese Seite weiter, falls ihr das nicht selbst seid. Ohne Teil 3 können wir eure VM nicht fertig einrichten, bis dahin liegt der nächste Schritt bei euch.</p></blockquote>
 <details class="meta"><summary>Fallback: Registrierung im Browser-Terminal</summary>
 <p>Nur nötig, falls das Formular partout nicht funktioniert oder ihr den Schlüssel in Schritt 3 nicht hinterlegen konntet — die Registrierung geht auch direkt auf der VM:</p>
 <ol>
@@ -1342,14 +1379,14 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <section class="block" id="block-90-abschluss" data-block="90-abschluss" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Wie es weitergeht</h2>
-<p>Sobald die Nachricht aus der VM-Registrierung bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> liegt, übernehmen wir:</p>
+<p>Sobald eure Registrierung aus Teil 1 und der Firmen-Login aus <a class="jump" data-teil="3" href="#">Teil 3</a> bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> angekommen sind, übernehmen wir:</p>
 <ol>
 <li>Wir richten die VM ein: Betriebssystem-Härtung, KI-OS-Plattform und einen Arbeitsbereich für jeden Mitarbeiter<span class="ph" data-ph="USERS_KLAMMER"></span>.</li>
 <li>Jeder Mitarbeiter bekommt seine Zugangsdaten in einer kurzen persönlichen Nachricht. Wie es für ihn weitergeht, steht in <a class="jump" data-teil="5" href="#">Teil 5 dieser Anleitung</a> („Mit deiner VM verbinden&quot;): je nach Setup ein Browser-Link mit eurem Firmen-Login oder eine kurze Einrichtung auf dem eigenen Gerät. Bis die VM steht, ist Teil 5 gesperrt und schaltet sich dann von selbst frei. Der Link bleibt derselbe.</li>
 <li>Wir melden uns für die erste gemeinsame Session. Dort richten wir das Unternehmenswissen ein und gehen die ersten Arbeitsabläufe durch.</li>
 </ol>
 <p>Danach läuft der Betrieb: Updates und Wartung macht Mitarbyte, ohne dass ihr etwas tun müsst. Den Zugriff könnt ihr jederzeit selbst entziehen (siehe „Zugang jederzeit entziehbar&quot; in den jeweiligen Kapiteln).</p>
-<blockquote><p>Noch offene Punkte aus dieser Anleitung? Die Teile lassen sich in beliebiger Reihenfolge nachholen. Gib <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> einfach Bescheid, was noch fehlt.</p></blockquote>
+<blockquote><p>Fehlende Teile lassen sich jederzeit nachholen; gebt <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> kurz Bescheid, sobald ein Teil fertig ist.</p></blockquote>
 </div>
 </section>
   </main>
@@ -1881,6 +1918,38 @@ function allOptional() {
   chapters.forEach(function (c) { out = out.concat(optionalSteps(c)); });
   return out;
 }
+/* Etappen = die nummerierten Teile mit Checkliste (ohne Ueberblick/Abschluss).
+   „Als Naechstes" ist der erste offene, nicht gesperrte in Seitenleisten-
+   Reihenfolge — nach dem Formular also Teil 3, nicht „fertig". */
+function stageChapters() {
+  return chapters.filter(function (c) {
+    return /^[1-8]$/.test(c.part) && (c.locked || requiredSteps(c).length);
+  });
+}
+function nextChapter() {
+  var st = stageChapters();
+  for (var i = 0; i < st.length; i++) if (!st[i].locked && !chapterDone(st[i])) return st[i];
+  return null;
+}
+function renderStages() {
+  var box = document.getElementById("sbprog");
+  if (!box) return;
+  var st = stageChapters(), nx = nextChapter();
+  box.hidden = st.length < 2;
+  if (box.hidden) return;
+  var done = st.filter(chapterDone).length;
+  document.getElementById("sbproglabel").textContent =
+    done === st.length ? "Alle " + st.length + " Teile erledigt ✓"
+    : done + " von " + st.length + " Teilen erledigt";
+  var segs = document.getElementById("sbsegs");
+  segs.textContent = "";
+  st.forEach(function (c) {
+    var sp = document.createElement("span");
+    sp.className = chapterDone(c) ? "done" : (c.locked ? "locked" : (c === nx ? "next" : ""));
+    sp.title = fullTitle(c);
+    segs.appendChild(sp);
+  });
+}
 
 /* ---- Router: p=<slide-id> zusaetzlich im Fragment (Slide- oder Block-ID) ---- */
 function readPageParam() {
@@ -2004,12 +2073,15 @@ function stripStep(title) { return String(title || "").replace(RE_STEP, ""); }
 function renderNav() {
   navEl.textContent = "";
   var cur = slides[current];
+  var nx = nextChapter();
+  renderStages();
   chapters.forEach(function (c) {
     var active = !!cur && cur.chapter === c;
     var b = document.createElement("button");
     b.type = "button";
     b.className = "navitem" + (active ? " active" : "")
-      + (chapterDone(c) ? " done" : "") + (c.locked ? " locked" : "");
+      + (chapterDone(c) ? " done" : "") + (c.locked ? " locked" : "")
+      + (c === nx ? " next" : "");
     var ico = document.createElement("span");
     ico.className = "nav-ico";
     ico.textContent = partNo(c);
@@ -2033,6 +2105,12 @@ function renderNav() {
       fill.style.width = (100 * stepsDone(req) / req.length) + "%";
       mini.appendChild(fill);
       title.appendChild(mini);
+    }
+    if (c === nx) {
+      var nb0 = document.createElement("span");
+      nb0.className = "nav-next";
+      nb0.textContent = "Als Nächstes";
+      title.appendChild(nb0);
     }
     b.appendChild(ico);
     b.appendChild(title);
@@ -2165,6 +2243,13 @@ function refresh() {
   var last = current >= slides.length - 1;
   var openStep = !!s && s.kind === "step" && !state[s.id];
   var next = last ? null : slides[current + 1];
+  /* Vom Ueberblick (Teil 0) fuehrt „Weiter" zum Teil, der als Naechstes dran
+     ist — nach Teil 1 also zu Teil 3, nicht zurueck in den erledigten Teil 1. */
+  pagerJump = null;
+  if (s && s.chapter.part === "0" && next) {
+    var nxc = nextChapter();
+    if (nxc && next.chapter !== nxc) { pagerJump = nxc; next = nxc.slides[0]; }
+  }
   prevBtn.hidden = current <= 0;
   skipBtn.hidden = !(openStep && !last);
   /* Vorschau auf die naechste Slide (Karten-Fuss); die letzte Slide zeigt
@@ -2209,13 +2294,16 @@ function refresh() {
   }
   chapters.forEach(renderStepList);
   renderNav();
+  renderOverview();
   refreshJumps();
 }
+var pagerJump;   /* setzt refresh(); ohne Initialwert, refresh() kann vorher laufen */
 prevBtn.addEventListener("click", function () {
   if (current > 0) go(current - 1);
 });
 nextBtn.addEventListener("click", function () {
   var s = slides[current];
+  if (pagerJump) { go(pagerJump.id); return; }
   if (s && s.kind === "step" && !state[s.id]) setStepDone(s.h3, true);
   if (current < slides.length - 1) go(current + 1);
 });
@@ -2308,11 +2396,12 @@ function renderRoleChooser() {
 function renderOverview() {
   if (!ovEl) return;
   ovEl.textContent = "";
+  var nx = nextChapter();
   chapters.forEach(function (c) {
     if (c.part === "0") return;
     var card = document.createElement("button");
     card.type = "button";
-    card.className = "ovcard" + (chapterDone(c) ? " done" : "");
+    card.className = "ovcard" + (chapterDone(c) ? " done" : "") + (c === nx ? " next" : "");
     var ico = document.createElement("span");
     ico.className = "ov-ico";
     ico.textContent = partNo(c);
@@ -2324,11 +2413,18 @@ function renderOverview() {
     var req = requiredSteps(c), opt = optionalSteps(c);
     s.textContent = c.locked
       ? "wird freigeschaltet, sobald deine VM bereit ist"
+      : (chapterDone(c) && req.length ? "erledigt"
       : (c.steps.length
          ? stepsDone(req) + " / " + req.length + " Schritte" + (opt.length ? " (+" + opt.length + " optional)" : "")
-         : "ohne Checkliste");
+         : "ohne Checkliste"));
     card.appendChild(ico);
     card.appendChild(t);
+    if (c === nx) {
+      var nb = document.createElement("span");
+      nb.className = "ov-next";
+      nb.textContent = "Als Nächstes";
+      card.appendChild(nb);
+    }
     card.appendChild(s);
     card.addEventListener("click", function () { go(c.id); });
     ovEl.appendChild(card);
@@ -2553,9 +2649,27 @@ function initRegForm(slot) {
     statusEl.className = "ssf-status " + kind;
     statusEl.textContent = text;
   }
+  /* Kunden hielten die Einrichtung mit dem Absenden fuer fertig (Faveo u. a.
+     12/2026) — deshalb nennt die Bestaetigung die noch offenen IT-Teile beim
+     Namen (sichtbare, nicht abgehakte Kapitel aus Teil 3/4). */
+  function openItTitles() {
+    return chapters.filter(function (c) {
+      return (c.part === "3" || c.part === "4") && !c.locked && !chapterDone(c);
+    }).map(fullTitle);
+  }
+  function afterRegText() {
+    var open = openItTitles();
+    if (!open.length) return "Teil 1 ist erledigt.";
+    var liste = open.length === 1 ? open[0]
+      : open.slice(0, -1).join(", ") + " und " + open[open.length - 1];
+    return "Teil 1 ist erledigt, die Einrichtung aber noch nicht. Als Nächstes "
+      + "offen: " + liste + " (meist macht das euer IT-Admin). Erst danach "
+      + "können wir eure VM fertig einrichten.";
+  }
   var sentAt = lsGet(storeKey + ":form");
   if (sentAt) {
-    showStatus("ok", "Bereits gesendet am " + sentAt + ". Änderungen? Einfach erneut senden.");
+    showStatus("ok", "Bereits gesendet am " + sentAt + ". " + afterRegText()
+      + " Änderungen an der Registrierung? Einfach erneut senden.");
     btn.textContent = "Erneut senden";
   }
 
@@ -2649,7 +2763,7 @@ function initRegForm(slot) {
     submitTo(to[0]).then(function () {
       var when = new Date().toLocaleDateString("de-DE");
       lsSet(storeKey + ":form", when);
-      showStatus("ok", "Gesendet ✓ — wir haben eure Registrierung erhalten. Teil 1 ist erledigt, weiter geht's mit Teil 3 (Firmen-Login).");
+      showStatus("ok", "Gesendet ✓ — wir haben eure Registrierung erhalten. " + afterRegText());
       btn.textContent = "Erneut senden";
       btn.disabled = false;
     }).catch(function () {
