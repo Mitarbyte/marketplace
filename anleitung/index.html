@@ -33,23 +33,17 @@
     --sb-bg: #091A21; --sb-surface: #0E242E; --sb-surface-2: #133039;
     --sb-fg: #E9F2F4; --sb-muted: #8DA7B0; --sb-accent: #36F1EA;
     --sb-ok: #3DDC97; --sb-line: #1C3A45;
-    /* Content: hell (Mint ist auf Weiss unlesbar -> Light-Akzent aus brand.yaml). */
-    --bg: #E6EEF0; --panel: #ffffff; --ink: #10262F; --muted: #5E7078;
-    --line: #D7DBE0; --accent: #0E7490; --accent-ink: #ffffff;
+    /* Content: immer hell, Schrift fast schwarz (Imran 12/2026: Weiss auf Blau
+       ist schwer lesbar). Kein Dark-Mode fuer den Inhalt. */
+    --bg: #F3F5F6; --panel: #ffffff; --ink: #111827; --muted: #4B5563;
+    --line: #E2E6EA; --accent: #0E7490; --accent-ink: #ffffff;
     --code-bg: #F3F5F7; --mark: #0E7490; --done: #9AA8AD;
     /* Segment-Stepper in der Topbar: offen / aktuell / erledigt (= accent) */
-    --seg-todo: #D7DBE0; --seg-cur: #9DC9D4;
+    --seg-todo: #E2E6EA; --seg-cur: #9DC9D4;
+    --colw: 760px;
     --font-sans: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-display: "Quicksand", var(--font-sans);
+    --font-display: var(--font-sans);
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #091A21; --panel: #0E242E; --ink: #E9F2F4; --muted: #8DA7B0;
-      --line: #1C3A45; --accent: #36F1EA; --accent-ink: #091A21;
-      --code-bg: #133039; --mark: #36F1EA; --done: #5E7078;
-      --seg-todo: #1C3A45; --seg-cur: #1E7F80;
-    }
   }
   @supports (color: color-mix(in srgb, red, blue)) {
     :root { --seg-cur: color-mix(in srgb, var(--accent) 45%, var(--line)); }
@@ -58,9 +52,13 @@
   html { height: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.6 var(--font-sans);
+    font: 17px/1.65 var(--font-sans);
     display: flex; min-height: 100vh;
   }
+  /* Gefuehrter Modus (Call 10.12.2026): keine Teile-Uebersicht, keine
+     Seitenleiste. Der Kunde sieht nur den aktuellen Schritt und einen
+     Fortschrittsbalken. Die Navigation bleibt im DOM (Code-Pfade, Druck). */
+  aside.sidebar, button#menubtn, #backdrop, .progfoot, .overview, .steplist { display: none !important; }
 
   /* ---- Sidebar ---- */
   aside.sidebar {
@@ -159,12 +157,32 @@
 
   /* ---- Content-Shell ---- */
   .shell { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  /* Sticky Fortschritts-Kopf: Zeile 1 Titel + Zaehler, Zeile 2 Segment-Stepper */
+  /* Sticky Kopf: Markenstreifen (Logo, Rolle) + Fortschrittszeile */
   header.topbar {
     position: sticky; top: 0; z-index: 10;
     background: var(--panel); border-bottom: 1px solid var(--line);
-    padding: 0.6rem 1rem 0.55rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
   }
+  .tb-brand {
+    background: var(--sb-bg); color: var(--sb-fg);
+    display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1.4rem; min-height: 3.6rem;
+    box-sizing: border-box;
+  }
+  .tb-brand img.logo { display: block; height: 28px; width: auto; }
+  .tb-firma { flex: 1; min-width: 0; font-size: 0.95rem; color: var(--sb-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Rolle aendern als Button: als Link wurde er uebersehen (Call 10.12.2026) */
+  button.tb-btn {
+    flex: none; background: transparent; color: var(--sb-fg); cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
+    padding: 0.45rem 0.95rem; font: inherit; font-size: 0.88rem; font-weight: 600; white-space: nowrap;
+  }
+  button.tb-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.6); }
+  button.tb-btn[hidden] { display: none; }
+  .tb-prog {
+    max-width: calc(var(--colw) + 2.4rem); margin: 0 auto; padding: 0.6rem 1.2rem 0.65rem;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem;
+  }
+  body.gate .tb-prog { display: none; }
   button#menubtn {
     display: none; flex: none; background: none; border: 1px solid var(--line);
     border-radius: 8px; padding: 0.35rem 0.55rem; cursor: pointer;
@@ -172,30 +190,26 @@
   }
   #pagetitle {
     flex: 1; min-width: 0;
-    font-family: var(--font-display); font-weight: 600; font-size: 1rem;
+    font-weight: 700; font-size: 1rem;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .pageprog { display: contents; }
   .pageprog .count {
-    flex: none; margin-left: auto; font-size: 0.9rem; font-weight: 600; color: var(--ink);
+    flex: none; margin-left: auto; font-size: 0.9rem; font-weight: 600; color: var(--muted);
     white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .pageprog .bar {
-    flex: 0 0 100%; width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-    gap: 4px; height: 5px;
+    flex: 0 0 100%; width: 100%; height: 8px; border-radius: 4px;
+    background: var(--seg-todo); overflow: hidden;
   }
-  .pageprog .bar > #pagefill { display: none; }
-  .pageprog .bar .seg { display: block; height: 100%; border-radius: 3px; background: var(--seg-todo); transition: background 0.2s; }
-  .pageprog .bar .seg.cur { background: var(--seg-cur); }
-  .pageprog .bar .seg.done { background: var(--accent); }
-  .pageprog .bar .seg.opt:not(.done) { opacity: 0.55; }
-  /* hidden-Attribut durchsetzen — sonst bleibt auf schrittlosen Slides
-     die letzte Position stehen */
+  .pageprog .bar > #pagefill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width 0.25s; }
+  /* hidden-Attribut durchsetzen */
   .pageprog[hidden], .pageprog[hidden] * { display: none; }
 
-  /* margin-top:auto (main) + margin-bottom:auto (Pager) verteilen den freien
-     Platz gleichmaessig — kurze Schritte stehen mittig, lange fuellen */
-  main { width: 100%; margin: auto 0 0; padding: 1.2rem 1.2rem 0; }
+  /* Karte vertikal mittig: margin-top:auto (main) + margin-bottom:auto
+     (Pager) teilen den freien Platz; lange Schritte fuellen und scrollen */
+  main { width: 100%; max-width: calc(var(--colw) + 2.4rem); margin: auto auto 0; padding: 1.6rem 1.2rem 0; }
+  body.gate section.block { border-radius: 10px; border-bottom: 1px solid var(--line); }
   /* Karte + Pager bilden EINE Flaeche: Karte ohne unteren Rand/Radius, der
      Pager schliesst als Karten-Fuss an — kurze Schritte lassen kein Loch */
   section.block {
@@ -204,10 +218,10 @@
   }
 
   /* ---- Inhalts-Typografie ---- */
-  h2.block-title { margin: 0 0 0.6rem; font-size: 1.45rem; line-height: 1.3; font-family: var(--font-display); }
+  h2.block-title { margin: 0 0 0.6rem; font-size: 1.5rem; line-height: 1.3; font-weight: 700; }
   h3.step {
     display: flex; align-items: baseline; gap: 0.55rem;
-    margin: 1.6rem 0 0.5rem; font-size: 1.3rem; line-height: 1.3; font-family: var(--font-display);
+    margin: 1.6rem 0 0.7rem; font-size: 1.35rem; line-height: 1.3; font-weight: 700;
   }
   h3.step input[type="checkbox"] {
     width: 1.15rem; height: 1.15rem; accent-color: var(--mark);
@@ -328,6 +342,28 @@
   .chbtn:hover { border-color: var(--accent); color: var(--accent); }
   .ch-change { margin-top: 0.9rem; font-size: 0.8rem; }
   .ch-change a { color: var(--muted); }
+  /* Startbildschirm: grosse Auswahlkarten, sonst nichts (Call 10.12.2026) */
+  body.gate .pager, body.gate footer { display: none; }
+  .gatebox { margin-top: 1.4rem; }
+  .gate-q { font-weight: 700; font-size: 1.15rem; margin: 0 0 0.8rem; }
+  .gate-cards { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  button.gate-card {
+    display: block; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+    background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
+    padding: 1.1rem 1.2rem;
+  }
+  button.gate-card:hover, button.gate-card:focus-visible { border-color: var(--accent); outline: none; }
+  .gate-card b { display: block; font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .gate-card span { display: block; font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
+  .gate-more { margin: 1rem 0 0; font-size: 0.88rem; }
+  .gate-more a { color: var(--muted); }
+  /* Formular: weitere User per Plus, Pflicht-Haken vor dem Absenden */
+  .ssf-add { margin-top: 0.4rem; font: 600 0.85rem/1.3 var(--font-sans); color: var(--accent);
+    background: none; border: 0; padding: 0; cursor: pointer; }
+  .ssf-add[hidden], .ssf input[hidden], .ssf label[hidden] { display: none; }
+  .ssf label.ssf-check { display: flex; gap: 0.55rem; align-items: flex-start; font-weight: 600;
+    margin-top: 0.9rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+  .ssf label.ssf-check input { margin-top: 0.3rem; accent-color: var(--accent); flex: none; }
 
   /* ---- Eingeklappte Meta-Abschnitte ({-}) ---- */
   details.meta {
@@ -402,7 +438,7 @@
 
   /* ---- Pager ---- */
   .pager {
-    margin: 0 1.2rem auto; width: calc(100% - 2.4rem);
+    margin: 0 auto auto; width: calc(100% - 2.4rem); max-width: var(--colw);
     background: var(--panel); border: 1px solid var(--line); border-radius: 0 0 10px 10px;
     padding: 0.9rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;
   }
@@ -432,7 +468,8 @@
   }
 
   footer {
-    width: 100%; padding: 1.2rem 1.2rem 1rem; color: var(--muted); font-size: 0.8rem;
+    width: 100%; max-width: calc(var(--colw) + 2.4rem); margin: 0 auto;
+    padding: 1.2rem 1.2rem 1rem; color: var(--muted); font-size: 0.8rem;
   }
   footer a { color: var(--muted); }
   footer a:hover { color: var(--accent); }
@@ -510,11 +547,18 @@
 </aside>
 <div class="shell">
   <header class="topbar">
-    <button id="menubtn" type="button" aria-label="Navigation öffnen">☰</button>
-    <span id="pagetitle">Technische Einrichtung</span>
-    <div class="pageprog" id="pageprog" hidden>
-      <span class="count" id="pagecount"></span>
-      <div class="bar" id="pagebar"><div id="pagefill"></div></div>
+    <div class="tb-brand">
+      <img class="logo" src="data:image/png;base64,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" alt="Mitarbyte">
+      <span class="tb-firma" id="tbfirma">KI-OS Einrichtung</span>
+      <button type="button" class="tb-btn" id="rolechange" hidden>Rolle ändern</button>
+    </div>
+    <div class="tb-prog">
+      <button id="menubtn" type="button" aria-label="Navigation öffnen">☰</button>
+      <span id="pagetitle">Technische Einrichtung</span>
+      <div class="pageprog" id="pageprog" hidden>
+        <span class="count" id="pagecount"></span>
+        <div class="bar" id="pagebar"><div id="pagefill"></div></div>
+      </div>
     </div>
   </header>
   <div class="confbad" id="confwarn" hidden>
@@ -525,47 +569,41 @@
   <main id="main">
 <section class="block" id="block-00-intro" data-block="00-intro" hidden>
 <div class="slide" data-slide="intro">
-<h2 class="block-title">KI-OS einrichten — <span class="ph" data-ph="FIRMA">euer Unternehmen</span></h2>
-<p>Willkommen! Diese Seite führt euch durch die technische Einrichtung eures KI-OS — zugeschnitten auf euer Setup: Links stehen nur die Teile, die euch betreffen. <strong>Jeder Schritt ist eine eigene Seite</strong> — unten „Erledigt &amp; weiter&quot; hakt ihn ab und blättert zum nächsten. Euer Fortschritt wird im Browser gespeichert und bleibt auch nach einem Neustart erhalten.</p>
-<p>Die Einrichtung läuft in vier Etappen, das Registrierungs-Formular am Ende von Teil 1 schließt die erste ab:</p>
-<ol>
-<li><strong>Teil 1 — VM einrichten:</strong> eine Person für die ganze Firma, endet mit dem Registrierungs-Formular.</li>
-<li><strong>Teil 3 und Teil 4 — Firmen-Login und Anbindungen:</strong> euer IT-Admin, einmal für die ganze Firma. Ohne Teil 3 können wir die VM nicht einrichten.</li>
-<li><strong>Wir richten eure VM ein</strong> und schicken jedem Mitarbeiter seine Zugangsdaten.</li>
-<li><strong>Teil 2 und Teil 5 — App und Verbinden:</strong> jeder Mitarbeiter für sich. Teil 2 geht schon vorher, Teil 5 schaltet sich frei, sobald eure VM steht.</li>
-</ol>
-<p>Die Teile können verschiedene Personen bearbeiten: Wählt unten, was ihr einrichtet — die IT-Seite (VM, Firmen-Login, Anbindungen) oder den eigenen Arbeitsplatz — dann bleiben nur die passenden Teile übrig.</p>
-<p>Bei Fragen oder wenn etwas hakt: einfach bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> melden — lieber einmal zu früh als eine Stunde festhängen.</p>
+<h2 class="block-title">KI-OS einrichten für <span class="ph" data-ph="FIRMA">euer Unternehmen</span></h2>
+<p>Diese Seite führt dich Schritt für Schritt durch die Einrichtung. Dein Fortschritt bleibt in diesem Browser gespeichert, du kannst jederzeit unterbrechen und später weitermachen.</p>
+<p>Fragen oder hängt etwas? Melde dich bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>.</p>
 </div>
 </section>
 <section class="block" id="block-10-vps-hostinger" data-block="10-vps-hostinger" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 1 — VM einrichten</h2>
-<p>Anleitung zum Aufsetzen einer eigenen VM bei Hostinger (Plan <strong><span class="ph" data-ph="VM_PLAN">KVM 2</span></strong>, <strong>Ubuntu 26.04 LTS</strong>) und zur Registrierung bei Mitarbyte. Danach läuft eine frische Ubuntu-VM, auf die Mitarbyte per SSH zugreift, um sie einzurichten und zu betreuen. Den Zugang kannst du jederzeit selbst wieder entfernen.</p>
-<div class="video" data-mp4="teil-1-vm-einrichten" data-label="Teil 1 — VM einrichten"></div>
+<p>Ihr mietet bei Hostinger einen eigenen Server (VM), auf dem euer KI-OS läuft. Das dauert etwa 15 Minuten und macht eine Person für die ganze Firma.</p>
+<div class="video" data-mp4="teil-1-vm-einrichten" data-label="VM einrichten"></div>
+<p>Im Video ist noch Ubuntu 24.04 zu sehen. Wähle <strong>Ubuntu 26.04 LTS</strong>.</p>
 </div>
-<div class="slide" data-slide="step" data-step="10-vps-hostinger--schritt-1-vm-plan-bei-hostinger-kaufen">
-<h3 class="step" id="10-vps-hostinger--schritt-1-vm-plan-bei-hostinger-kaufen">Schritt 1 — <span class="ph" data-ph="VM_PLAN">KVM 2</span> bei Hostinger kaufen</h3>
+<div class="slide" data-slide="step" data-step="10-vps-hostinger--vm-bei-hostinger-kaufen">
+<h3 class="step" id="10-vps-hostinger--vm-bei-hostinger-kaufen">VM bei Hostinger kaufen</h3>
 <ol>
-<li>Auf <a href="https://www.hostinger.com/de?REFERRALCODE=MITARBYTE" target="_blank" rel="noopener">hostinger.de</a> unter <strong>VPS Hosting</strong> den Plan <strong><span class="ph" data-ph="VM_PLAN">KVM 2</span></strong> wählen.</li>
-<li>Laufzeit auswählen und kaufen.</li>
-<li>Beim Rechenzentrum einen Standort möglichst nah am Unternehmen wählen — für Deutschland z.B. Frankfurt oder ein anderes EU-Rechenzentrum.</li>
+<li>Öffne <a href="https://www.hostinger.com/de?REFERRALCODE=MITARBYTE" target="_blank" rel="noopener">hostinger.de</a> → <strong>VPS Hosting</strong>.</li>
+<li>Wähle den Plan <strong><span class="ph" data-ph="VM_PLAN">KVM 4</span></strong> und eine Laufzeit.</li>
+<li>Rechenzentrum: <strong>Frankfurt</strong> oder ein anderes in der EU.</li>
+<li>Kaufen.</li>
 </ol>
 </div>
-<div class="slide" data-slide="step" data-step="10-vps-hostinger--schritt-2-betriebssystem-setup-starten">
-<h3 class="step" id="10-vps-hostinger--schritt-2-betriebssystem-setup-starten">Schritt 2 — Betriebssystem-Setup starten</h3>
+<div class="slide" data-slide="step" data-step="10-vps-hostinger--betriebssystem-waehlen">
+<h3 class="step" id="10-vps-hostinger--betriebssystem-waehlen">Betriebssystem wählen</h3>
 <ol>
-<li>In <strong>hPanel</strong> unter <strong>VPS</strong> den neuen Server öffnen. Beim ersten Aufruf startet der Einrichtungs-Assistent automatisch.</li>
-<li>Bei der OS-Auswahl die Kategorie <strong>„Betriebssystem (ohne Panel)&quot;</strong> nehmen, also keine Vorlage mit Control-Panel (kein CyberPanel, kein CloudPanel etc.).</li>
-<li>Als OS <strong>Ubuntu 26.04 LTS</strong> auswählen.</li>
+<li>Öffne in <strong>hPanel</strong> unter <strong>VPS</strong> den neuen Server. Der Einrichtungs-Assistent startet von selbst.</li>
+<li>Kategorie <strong>„Betriebssystem (ohne Panel)&quot;</strong>.</li>
+<li><strong>Ubuntu 26.04 LTS</strong> auswählen.</li>
 </ol>
 </div>
-<div class="slide" data-slide="step" data-step="10-vps-hostinger--schritt-3-root-passwort-hostname-und-mitarbyte-schluessel-se">
-<h3 class="step" id="10-vps-hostinger--schritt-3-root-passwort-hostname-und-mitarbyte-schluessel-se">Schritt 3 — Root-Passwort, Hostname und Mitarbyte-Schlüssel setzen</h3>
+<div class="slide" data-slide="step" data-step="10-vps-hostinger--passwort-und-mitarbyte-schluessel-eintragen">
+<h3 class="step" id="10-vps-hostinger--passwort-und-mitarbyte-schluessel-eintragen">Passwort und Mitarbyte-Schlüssel eintragen</h3>
 <ol>
-<li>Ein sicheres Root-Passwort vergeben und notieren (z.B. im Passwortmanager).</li>
-<li>Den Hostname kannst du auf der Vorgabe lassen oder frei wählen.</li>
-<li>Wenn der Assistent nach einem <strong>SSH-Schlüssel</strong> fragt: die unten stehenden Schlüssel eintragen — <strong>einen pro Eintrag</strong>. Hostinger nimmt pro Eintrag genau einen Schlüssel, mehrere zusammen in ein Feld einzufügen funktioniert nicht. Also den ersten mit seinem Kopieren-Button übernehmen und speichern, dann das Hinzufügen erneut aufrufen und den nächsten genauso — bis alle hier gezeigten Schlüssel hinterlegt sind (je nach Betreuer ist es einer oder mehrere). Das ist der Mitarbyte-Zugang:</li>
+<li>Vergib ein Root-Passwort und leg es in euren Passwortmanager. Du brauchst es später noch.</li>
+<li>Den Hostnamen kannst du lassen, wie er ist.</li>
+<li>Fragt der Assistent nach einem <strong>SSH-Schlüssel</strong>, trag die Schlüssel unten ein, <strong>jeden als eigenen Eintrag</strong>: kopieren, speichern, nächsten hinzufügen.</li>
 </ol>
 <div class="codewrap keys" data-mgr="imran"><pre><code>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHUJ3XazgDQ/xoksmhhlfYUWnit6ugIAPoOz/1WLJrV9 imran@mitarbyte.com</code></pre></div>
 <div class="codewrap keys" data-mgr="nils"><pre><code>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILy/arXguqZNQcjv7Tu7WRsSznKEZbxNyTqHuiOwsMM/ nils@mitarbyte.com</code></pre></div>
@@ -574,329 +612,223 @@
 <div class="codewrap keys" data-mgr="moritz"><pre><code>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIxvLfl7RP71f7bGPUSAK4qye/dPb3+ta772RLZNfcFe moritz@mitarbyte.com</code></pre></div>
 <div class="codewrap keys" data-mgr="moritz-vm"><pre><code>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMzv4/MyQnzieNV0mG08INiW8KH5Cd1GcfeEXksylrbI moritz-vm@mitarbyte.com</code></pre></div>
 <ol start="4">
-<li>Setup bestätigen. Hostinger installiert Ubuntu, das dauert ein paar Minuten.</li>
+<li>Bestätigen. Hostinger installiert jetzt Ubuntu, das dauert ein paar Minuten.</li>
 </ol>
-<blockquote><p>Feld übersehen oder der Assistent hat nicht gefragt? Kein Problem — die Schlüssel lassen sich jederzeit nachträglich hinterlegen: <strong>VPS → Einstellungen → SSH-Schlüssel → Hinzufügen</strong>, dort dieselben Schlüssel eintragen — auch hier einen pro Eintrag.</p></blockquote>
-</div>
-<div class="slide" data-slide="step" data-step="10-vps-hostinger--schritt-4-backups-aktivieren-malware-scanner-ablehnen">
-<h3 class="step" id="10-vps-hostinger--schritt-4-backups-aktivieren-malware-scanner-ablehnen">Schritt 4 — Backups aktivieren, Malware-Scanner ablehnen</h3>
-<ul>
-<li><strong>Backups (empfohlen):</strong> Unter <strong>VPS → Backups</strong> die automatischen Backups aktivieren bzw. aktiviert lassen. Die Sicherung der VM liegt bei euch — so lässt sich der Server nach einem Ausfall wiederherstellen.</li>
-<li><strong>Malware-Scanner:</strong> Den nutzen wir bei Mitarbyte bewusst nicht. Wenn der Assistent oder ein Banner im VPS-Dashboard ihn anbietet, ablehnen und nicht installieren.</li>
-</ul>
-</div>
-<div class="slide" data-slide="step" data-step="10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular">
-<h3 class="step" id="10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular">Schritt 5 — Bei Mitarbyte anmelden (Formular)</h3>
-<p>Als letzter Schritt von Teil 1 gebt ihr uns Bescheid, dass eure VM bereit ist — direkt hier auf der Seite. Die Antworten (Firmenname, User-Namen z.B. <code><span class="ph" data-ph="USERS">anna, jonas</span></code>, IT-Ansprechpartner, IP und Hostname aus <strong>hPanel → VPS → Übersicht</strong>) gehen als Nachricht an Mitarbyte; Passwörter oder andere Geheimnisse werden <strong>nicht</strong> abgefragt.</p>
-<div class="ssform" data-form="registration"></div>
-<blockquote><p><strong>Mit dem Formular ist Teil 1 erledigt, aber noch nicht die Einrichtung.</strong> Als Nächstes ist euer Microsoft-365- bzw. Google-Admin dran: <a class="jump" data-teil="3" href="#">Teil 3 — Firmen-Login</a> und, falls ihr Outlook, SharePoint oder weitere Systeme anbindet, Teil 4. Gebt ihm diese Seite weiter, falls ihr das nicht selbst seid. Ohne Teil 3 können wir eure VM nicht fertig einrichten, bis dahin liegt der nächste Schritt bei euch.</p></blockquote>
-<details class="meta"><summary>Fallback: Registrierung im Browser-Terminal</summary>
-<p>Nur nötig, falls das Formular partout nicht funktioniert oder ihr den Schlüssel in Schritt 3 nicht hinterlegen konntet — die Registrierung geht auch direkt auf der VM:</p>
-<ol>
-<li>In <strong>hPanel → VPS → Übersicht</strong> auf <strong>„Browser-Terminal&quot;</strong> klicken (öffnet ein schwarzes Terminal-Fenster im Browser).</li>
-<li>Als Benutzer <code>root</code> mit dem Root-Passwort aus Schritt 3 anmelden.</li>
-<li>Diese eine Zeile einfügen (Rechtsklick → Einfügen) und Enter drücken:</li>
-</ol>
+<p>Mit diesen Schlüsseln richtet Mitarbyte die VM ein. Den Zugang könnt ihr jederzeit selbst wieder entfernen.</p>
+<details class="meta"><summary>Schlüssel übersehen?</summary>
+<p>Du kannst sie jederzeit nachtragen: <strong>VPS → Einstellungen → SSH-Schlüssel → Hinzufügen</strong>, wieder einen pro Eintrag.</p>
+<p>Klappt das nicht, geht es auch im Browser-Terminal: <strong>hPanel → VPS → Übersicht → Browser-Terminal</strong>, als <code>root</code> mit dem Root-Passwort anmelden, diese Zeile einfügen und Enter drücken:</p>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; MB_MGR=<span class="ph" data-ph="MANAGERS">imran</span> bash /root/mitarbyte.sh</code></pre></div>
-<p>Das Skript richtet den Mitarbyte-Zugang ein, stellt dieselben 3–4 kurzen Fragen wie das Formular und zeigt am Ende eine fertige Nachricht an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> — komplett kopieren und schicken.</p>
-<blockquote><p>Falls beim Einfügen im Browser-Terminal nichts passiert: Die Zeile von Hand abtippen oder es mit <code>Strg+Umschalt+V</code> versuchen — das Browser-Terminal ist beim Einfügen manchmal eigen.</p></blockquote>
+<p>Das Skript trägt die Schlüssel ein und stellt ein paar kurze Fragen. Die Nachricht, die es am Ende zeigt, schickst du an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>. Passiert beim Einfügen nichts, versuch <code>Strg+Umschalt+V</code>.</p>
 </details>
-<details class="meta"><summary>Zugang jederzeit entziehbar</summary>
-<p>Den Mitarbyte-Zugang kannst du jederzeit selbst entfernen — im Browser-Terminal (öffnen wie im Fallback-Abschnitt beschrieben, als <code>root</code> anmelden):</p>
-<div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh revoke</code></pre></div>
-<p>Danach kommt Mitarbyte nicht mehr auf die Maschine. (Wer ganz sicher gehen will: in hPanel das Betriebssystem neu installieren — das löscht allerdings alle Daten.) Wir empfehlen, damit bis zum Ende der Einrichtungs- und Betreuungsphase zu warten, damit wir dich so lange wie nötig unterstützen können.</p>
-</details>
-<details class="meta"><summary>TL;DR</summary>
+</div>
+<div class="slide" data-slide="step" data-step="10-vps-hostinger--backups-an-malware-scanner-aus">
+<h3 class="step" id="10-vps-hostinger--backups-an-malware-scanner-aus">Backups an, Malware-Scanner aus</h3>
 <ol>
-<li>Hostinger-Plan <strong><span class="ph" data-ph="VM_PLAN">KVM 2</span></strong> kaufen, Rechenzentrum EU/Deutschland.</li>
-<li>OS-Setup: <strong>Ubuntu 26.04 LTS</strong> (ohne Panel).</li>
-<li>Root-Passwort setzen und notieren; <strong>Mitarbyte-SSH-Schlüssel</strong> aus Schritt 3 einfügen.</li>
-<li><strong>Backups an (empfohlen), Malware-Scanner aus.</strong></li>
-<li>Registrierungs-Formular auf dieser Seite ausfüllen und absenden — dann weiter mit <strong>Teil 3 (Firmen-Login)</strong>.</li>
+<li><strong>VPS → Backups:</strong> automatische Backups einschalten. Die Sicherung der VM liegt bei euch.</li>
+<li><strong>Malware-Scanner:</strong> ablehnen, wenn Hostinger ihn anbietet. Wir nutzen ihn bewusst nicht.</li>
 </ol>
-</details>
 </div>
 </section>
 <section class="block" id="block-30-tenant-app-google" data-block="30-tenant-app-google" hidden>
 <div class="slide" data-slide="intro">
-<h2 class="block-title">Teil 3 — Firmen-Login für den VM-Zugang (Google Workspace)</h2>
-<p>Dieser Teil ist <strong>einmalig pro Unternehmen</strong> und wird von eurem Google-Workspace-Admin gemacht. Zeitaufwand: <strong>15–20 Minuten</strong>. <strong>Voraussetzung:</strong> Ein Admin mit Zugang zur Google Cloud Console eures Unternehmens — dort wird eine App-Freigabe angelegt (Google nennt das „OAuth-Client&quot;).</p>
-<div class="video" data-mp4="teil-3-firmen-login-google" data-label="Teil 3 — Firmen-Login (Google Workspace)"></div>
-<details class="meta"><summary>Wofür das gut ist</summary>
-<p>Mit dieser Einrichtung erreichen die Mitarbeiter die VM ohne lokale Installation: Jeder bekommt <strong>seine Links</strong> und meldet sich dort mit seinem <strong>normalen Firmen-Konto</strong> an — inklusive eurer gewohnten Sicherheitsregeln wie der Zwei-Faktor-Anmeldung.</p>
-<div class="tablewrap"><table><thead><tr><th>Link</th><th>Was er zeigt</th></tr></thead><tbody><tr><td>Oberfläche (<span class="ph" data-ph="OBERFLAECHE">Cockpit bzw. Agent-Dashboard</span>)</td><td>Steuerzentrale: Aufgaben, geplante Jobs, Skills, Systemstatus; mit Hermes verbindet sich hier die Hermes-Desktop-App</td></tr><tr><td>VM-Desktop (nur mit Claude)</td><td>Der Browser der VM — dort laufen die Logins der KI, man kann live zuschauen. Mit Hermes übernimmt man den Browser der KI in der Desktop-App</td></tr></tbody></table></div>
-<p>Wichtig für die Einordnung:</p>
-<ul>
-<li>Die Anmeldung passiert <strong>bei euch</strong>, nicht bei Mitarbyte. Wir betreiben keine eigene Login-Maske und sehen eure Passwörter nie.</li>
-<li>Die App braucht <strong>keinen Zugriff auf Daten</strong> — nur die Information „wer bist du&quot; (Name, E-Mail). Sie liest keine Mails, keine Dateien, keine Kalender.</li>
-<li>Es bekommt <strong>nur Zugriff, wer namentlich freigeschaltet ist.</strong> Ein gültiger Firmen-Login allein reicht nicht — alle anderen sehen eine Fehlerseite (403).</li>
-<li>Ein Login gilt für alle Links. Es gibt <strong>kein zusätzliches Passwort</strong> und keinen zweiten Kanal.</li>
-</ul>
-</details>
+<h2 class="block-title">Teil 3 — Firmen-Login (Google Workspace)</h2>
+<p>Damit sich eure Mitarbeiter mit ihrem normalen Google-Konto an der VM anmelden, legt euer Google-Workspace-Admin in der Google Cloud Console einen Zugang an. Das dauert 15 bis 20 Minuten. Bist du das nicht selbst, schick ihm den Link zu dieser Seite.</p>
+<p>Der Zugang liest keine Mails und keine Dateien, nur Name und E-Mail der Person, die sich anmeldet. Zugang bekommt nur, wen ihr namentlich nennt.</p>
+<div class="video" data-mp4="teil-3-firmen-login-google" data-label="Firmen-Login (Google Workspace)"></div>
 </div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-google--die-redirect-uri">
-<h3 class="step" id="30-tenant-app-google--die-redirect-uri">Die Redirect-URI</h3>
-<p>Für die Einrichtung braucht ihr <strong>eine URL</strong> — die <strong>Redirect-URI</strong>. Tippe dazu einmal den Hostnamen eurer VM ein (steht in <strong>hPanel → VPS → Übersicht</strong>, aus Teil 1) — die fertige URL erscheint automatisch hier und in allen weiteren Schritten:</p>
+<div class="slide" data-slide="step" data-step="30-tenant-app-google--hostnamen-der-vm-eintragen">
+<h3 class="step" id="30-tenant-app-google--hostnamen-der-vm-eintragen">Hostnamen der VM eintragen</h3>
+<p>Der Hostname steht in <strong>hPanel → VPS → Übersicht</strong>, zum Beispiel <code>srv123456.hstgr.cloud</code>.</p>
 <div class="ssform" data-form="redirect-uri"></div>
+<p>Daraus entsteht eure Adresse für den Zugang (Redirect-URI). Du brauchst sie gleich. Ein Tippfehler im Hostnamen zeigt sich später beim Login als <code>redirect_uri mismatch</code>.</p>
 <div class="codewrap"><pre><code><span class="ph" data-ph="REDIRECT_URI">https://auth.srv123456.hstgr.cloud/oauth2/callback</span></code></pre></div>
-<p>Ein Tippfehler im Hostnamen führt später zu einem <code>redirect_uri mismatch</code>-Fehler beim Login — im Zweifel den Hostnamen noch einmal mit hPanel abgleichen.</p>
-<blockquote><p>Gut zu wissen: Diese eine URL gilt für <strong>alle</strong> Mitarbeiter und alle Links. Kommt später ein neuer Kollege dazu, muss an der App-Registrierung <strong>nichts</strong> geändert werden.</p></blockquote>
 </div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-google--schritt-b1-zustimmungsbildschirm-konfigurieren">
-<h3 class="step" id="30-tenant-app-google--schritt-b1-zustimmungsbildschirm-konfigurieren">Schritt B1 — Zustimmungsbildschirm konfigurieren</h3>
+<div class="slide" data-slide="step" data-step="30-tenant-app-google--zustimmungsbildschirm-einrichten">
+<h3 class="step" id="30-tenant-app-google--zustimmungsbildschirm-einrichten">Zustimmungsbildschirm einrichten</h3>
 <ol>
-<li>Öffne <a href="https://console.cloud.google.com" target="_blank" rel="noopener">https://console.cloud.google.com</a> und wähle oben euer Projekt (oder lege eines an, z.B. <code>Mitarbyte KI-OS</code>).</li>
-<li>Links <strong>„APIs &amp; Dienste&quot; → „OAuth-Zustimmungsbildschirm&quot;</strong>.</li>
-<li><strong>Nutzertyp: „Intern&quot;</strong> wählen. Damit können sich nur Konten eures Unternehmens anmelden — und Google verlangt keine zusätzliche App-Überprüfung.</li>
-<li>App-Name (<code>Mitarbyte KI-OS Gateway</code>) und Support-E-Mail eintragen, speichern.</li>
+<li>Öffne <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> und wähl oben euer Projekt, oder leg eines an (z.B. <code>Mitarbyte KI-OS</code>).</li>
+<li><strong>„APIs &amp; Dienste&quot; → „OAuth-Zustimmungsbildschirm&quot;</strong>.</li>
+<li><strong>Nutzertyp: „Intern&quot;</strong>.</li>
+<li>App-Name <code>Mitarbyte KI-OS Gateway</code> und eine Support-E-Mail eintragen, speichern.</li>
 </ol>
-<blockquote><p>Wenn wir für euch schon einen anderen Google-Zugang eingerichtet haben (z.B. Search Console), existiert dieses Projekt samt Zustimmungsbildschirm oft bereits — dann Schritt B1 überspringen und im selben Projekt weitermachen.</p></blockquote>
+<p>Gibt es den Zustimmungsbildschirm im Projekt schon, überspring diesen Schritt.</p>
 </div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-google--schritt-b2-oauth-client-erstellen">
-<h3 class="step" id="30-tenant-app-google--schritt-b2-oauth-client-erstellen">Schritt B2 — OAuth-Client erstellen</h3>
+<div class="slide" data-slide="step" data-step="30-tenant-app-google--zugang-anlegen">
+<h3 class="step" id="30-tenant-app-google--zugang-anlegen">Zugang anlegen</h3>
 <ol>
-<li>Links <strong>„APIs &amp; Dienste&quot; → „Anmeldedaten&quot;</strong> → <strong>„+ Anmeldedaten erstellen&quot;</strong> → <strong>„OAuth-Client-ID&quot;</strong>.</li>
-<li><strong>Anwendungstyp: „Webanwendung&quot;</strong> — <strong>nicht</strong> „Desktop-App&quot;.</li>
-<li><strong>Name:</strong> <code>Mitarbyte KI-OS Gateway</code>.</li>
-<li>Unter <strong>„Autorisierte Weiterleitungs-URIs&quot;</strong> auf <strong>„+ URI hinzufügen&quot;</strong> und die Redirect-URI von oben einfügen.</li>
-<li><strong>„Erstellen&quot;</strong> klicken. Im Dialog danach <strong>Client-ID</strong> und <strong>Clientschlüssel</strong> kopieren.</li>
+<li><strong>„APIs &amp; Dienste&quot; → „Anmeldedaten&quot; → „+ Anmeldedaten erstellen&quot; → „OAuth-Client-ID&quot;</strong>.</li>
+<li><strong>Anwendungstyp: „Webanwendung&quot;</strong>, nicht „Desktop-App&quot;.</li>
+<li><strong>Name:</strong> <code>Mitarbyte KI-OS Gateway</code></li>
+<li><strong>„Autorisierte Weiterleitungs-URIs&quot; → „+ URI hinzufügen&quot;</strong>, die Adresse von oben einfügen.</li>
+<li><strong>„Erstellen&quot;</strong>. Kopier <strong>Client-ID</strong> und <strong>Clientschlüssel</strong> in euren Passwortmanager.</li>
 </ol>
-<details class="meta"><summary>Vorhandener Google-Client aus einem anderen Setup?</summary>
-<p>Ein bestehender Client ist hier <strong>nicht wiederverwendbar</strong>, wenn er vom Typ „Desktop-App&quot; ist — dieser Typ lässt sich nachträglich nicht ändern und akzeptiert keine HTTPS-Weiterleitungs-URI. Erkennen an der heruntergeladenen JSON-Datei: steht dort oben <code>&quot;installed&quot;</code>, ist es ein Desktop-Client (untauglich); <code>&quot;web&quot;</code> ist richtig. Im Zweifel einfach einen neuen Webanwendungs-Client anlegen (Schritt B2).</p>
-</details>
+<p>Einen vorhandenen Client vom Typ „Desktop-App&quot; kannst du nicht verwenden. Leg in dem Fall einen neuen an.</p>
 </div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-google--schritt-b3-checkliste-diese-zwei-werte-hast-du-jetzt">
-<h3 class="step" id="30-tenant-app-google--schritt-b3-checkliste-diese-zwei-werte-hast-du-jetzt">Schritt B3 — Checkliste: diese zwei Werte hast du jetzt</h3>
-<div class="codewrap"><pre><code>CLIENT_ID      = 123456789012-abcdefghijklmnop.apps.googleusercontent.com
-CLIENT_SECRET  = GOCSPX-xxxxxxxxxxxxxxxxxxxx</code></pre></div>
-<p>Eine Tenant-ID gibt es bei Google nicht. <strong>Nichts davon per Mail schicken</strong> — die Übergabe passiert über das Browser-Terminal der VM (<strong>Werte übergeben</strong> unten); der Clientschlüssel bleibt dabei komplett auf eurer VM.</p>
-</div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-google--werte-uebergeben-im-browser-terminal-der-vm">
-<h3 class="step" id="30-tenant-app-google--werte-uebergeben-im-browser-terminal-der-vm">Werte übergeben: im Browser-Terminal der VM</h3>
-<p>Die Werte aus B3 (plus die Login-Adressen der Mitarbeiter) übergibst du direkt auf eurer VM — <strong>nichts davon geht per Mail oder Chat</strong>, das Secret verlässt eure VM nie:</p>
+<div class="slide" data-slide="step" data-step="30-tenant-app-google--werte-auf-der-vm-eintragen">
+<h3 class="step" id="30-tenant-app-google--werte-auf-der-vm-eintragen">Werte auf der VM eintragen</h3>
+<p>Die Werte gibst du direkt auf eurer VM ein. Der Clientschlüssel verlässt die VM dabei nie.</p>
 <ol>
-<li>In <strong>hPanel → VPS → Übersicht</strong> das <strong>Browser-Terminal</strong> öffnen (schwarzes Terminal-Fenster im Browser) und als <code>root</code> mit dem Root-Passwort aus Teil 1 anmelden.</li>
-<li>Diese Zeile einfügen (Rechtsklick → Einfügen) und Enter drücken:</li>
+<li><strong>hPanel → VPS → Übersicht → „Browser-Terminal&quot;</strong> öffnen.</li>
+<li>Als <code>root</code> mit dem Root-Passwort anmelden.</li>
+<li>Diese Zeile einfügen und Enter drücken:</li>
 </ol>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh idp</code></pre></div>
-<ol start="3">
-<li>Das Skript fragt die Werte einzeln ab: <code>CLIENT_ID</code> und <code>CLIENT_SECRET</code> — die Secret-Eingabe bleibt unsichtbar, das ist Absicht. Zum Schluss <strong>pro Mitarbeiter die Google-Konto-E-Mail-Adresse</strong> (für die bei der Registrierung angegebenen User<span class="ph" data-ph="USERS_KLAMMER"></span>).</li>
-<li>Danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> <strong>kurz Bescheid geben</strong> („Teil 3 ist erledigt&quot;) — dann geht&#x27;s bei uns weiter. Tippfehler oder ein neues Secret? Einfach denselben Befehl noch einmal ausführen, er übernimmt die bisherigen Werte als Vorschlag.</li>
+<ol start="4">
+<li>Das Skript fragt <code>CLIENT_ID</code> und <code>CLIENT_SECRET</code>. Die Secret-Eingabe bleibt unsichtbar, das ist Absicht.</li>
+<li>Am Ende fragt es je Mitarbeiter<span class="ph" data-ph="USERS_KLAMMER"></span> seine Google-Adresse.</li>
 </ol>
-<blockquote><p>Fallback, falls das Browser-Terminal partout nicht will: Werte ausnahmsweise über <a href="https://onetimesecret.com/" target="_blank" rel="noopener">onetimesecret.com</a> an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> schicken (den Clientschlüssel nie per normaler Mail) — das Terminal ist aber der Normalweg.</p></blockquote>
-<details class="meta"><summary>Zugang jederzeit entziehbar</summary>
-<ul>
-<li><strong>Einzelner Mitarbeiter:</strong> kurze Nachricht an uns — wir entfernen ihn aus der Zulassungsliste, seine Links sind sofort tot und laufende Sitzungen werden beendet.</li>
-<li><strong>Ganzes Unternehmen:</strong> ihr löscht den OAuth-Client (oder nur das Secret) in eurer Cloud Console. Dann kann sich niemand mehr über den Browser anmelden — ohne dass ihr uns fragen müsst.</li>
-<li>Das ist unabhängig vom SSH-Zugang aus Teil 1, den ihr wie dort beschrieben separat entfernen könnt.</li>
-</ul>
-</details>
-<details class="meta"><summary>TL;DR</summary>
-<ol>
-<li>Redirect-URI: Hostname aus hPanel → VPS → Übersicht oben ins Feld tippen — die fertige URL erscheint überall in der Anleitung.</li>
-<li>Cloud Console → Zustimmungsbildschirm <strong>Intern</strong> → Anmeldedaten → OAuth-Client <strong>Webanwendung</strong> mit der Redirect-URI. <code>CLIENT_ID</code> + <code>CLIENT_SECRET</code> notieren.</li>
-<li>Werte im <strong>Browser-Terminal der VM</strong> hinterlegen: <code>bash /root/mitarbyte.sh idp</code> (fragt IDs, Secret und die Login-Adressen aller Mitarbeiter ab; das Secret bleibt auf eurer VM). Danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> kurz Bescheid geben.</li>
-<li>Wir schalten frei und schicken jedem seine zwei Links. Anmeldung = normales Firmen-Login, kein weiteres Passwort.</li>
-</ol>
-</details>
+<p>Vertippt? Führ den Befehl einfach noch einmal aus, er schlägt die bisherigen Werte vor. Klappt das Browser-Terminal gar nicht, melde dich bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>.</p>
+</div>
+<div class="slide" data-slide="step" data-step="30-tenant-app-google--bei-mitarbyte-anmelden">
+<h3 class="step" id="30-tenant-app-google--bei-mitarbyte-anmelden">Bei Mitarbyte anmelden</h3>
+<p>Erst jetzt kann Mitarbyte eure VM einrichten. Schick uns die Angaben unten. Passwörter oder Secrets fragen wir nicht ab.</p>
+<div class="ssform" data-form="registration"></div>
 </div>
 </section>
 <section class="block" id="block-30-tenant-app-m365" data-block="30-tenant-app-m365" hidden>
 <div class="slide" data-slide="intro">
-<h2 class="block-title">Teil 3 — Firmen-Login für den VM-Zugang (Microsoft 365)</h2>
-<p>Dieser Teil ist <strong>einmalig pro Unternehmen</strong> und wird von eurem Microsoft-365-Admin gemacht. Zeitaufwand: <strong>15–20 Minuten</strong>. <strong>Voraussetzung:</strong> Ein Admin mit dem Recht, in eurem Microsoft 365 neue Apps einzutragen — Microsoft nennt das „App-Registrierung&quot;.</p>
-<div class="video" data-mp4="teil-3-firmen-login-m365" data-label="Teil 3 — Firmen-Login (Microsoft 365)"></div>
-<details class="meta"><summary>Wofür das gut ist</summary>
-<p>Mit dieser Einrichtung erreichen die Mitarbeiter die VM ohne lokale Installation: Jeder bekommt <strong>seine Links</strong> und meldet sich dort mit seinem <strong>normalen Firmen-Konto</strong> an — inklusive eurer gewohnten Sicherheitsregeln wie der Zwei-Faktor-Anmeldung.</p>
-<div class="tablewrap"><table><thead><tr><th>Link</th><th>Was er zeigt</th></tr></thead><tbody><tr><td>Oberfläche (<span class="ph" data-ph="OBERFLAECHE">Cockpit bzw. Agent-Dashboard</span>)</td><td>Steuerzentrale: Aufgaben, geplante Jobs, Skills, Systemstatus; mit Hermes verbindet sich hier die Hermes-Desktop-App</td></tr><tr><td>VM-Desktop (nur mit Claude)</td><td>Der Browser der VM — dort laufen die Logins der KI, man kann live zuschauen. Mit Hermes übernimmt man den Browser der KI in der Desktop-App</td></tr></tbody></table></div>
-<p>Wichtig für die Einordnung:</p>
-<ul>
-<li>Die Anmeldung passiert <strong>bei euch</strong>, nicht bei Mitarbyte. Wir betreiben keine eigene Login-Maske und sehen eure Passwörter nie.</li>
-<li>Die App braucht <strong>keinen Zugriff auf Daten</strong> — nur die Information „wer bist du&quot; (Name, E-Mail). Sie liest keine Mails, keine Dateien, keine Kalender.</li>
-<li>Es bekommt <strong>nur Zugriff, wer namentlich freigeschaltet ist.</strong> Ein gültiger Firmen-Login allein reicht nicht — alle anderen sehen eine Fehlerseite (403).</li>
-<li>Ein Login gilt für alle Links. Es gibt <strong>kein zusätzliches Passwort</strong> und keinen zweiten Kanal.</li>
-</ul>
+<h2 class="block-title">Teil 3 — Firmen-Login (Microsoft 365)</h2>
+<p>Damit sich eure Mitarbeiter mit ihrem normalen Microsoft-Konto an der VM anmelden, legt euer Microsoft-365-Admin eine App an. Das dauert 15 bis 20 Minuten. Bist du das nicht selbst, schick ihm den Link zu dieser Seite.</p>
+<p>Die App liest keine Mails und keine Dateien, nur Name und E-Mail der Person, die sich anmeldet. Zugang bekommt nur, wen ihr namentlich nennt.</p>
+<div class="video" data-mp4="teil-3-firmen-login-m365" data-label="Firmen-Login (Microsoft 365)"></div>
+</div>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--hostnamen-der-vm-eintragen">
+<h3 class="step" id="30-tenant-app-m365--hostnamen-der-vm-eintragen">Hostnamen der VM eintragen</h3>
+<p>Der Hostname steht in <strong>hPanel → VPS → Übersicht</strong>, zum Beispiel <code>srv123456.hstgr.cloud</code>.</p>
+<div class="ssform" data-form="redirect-uri"></div>
+<p>Daraus entsteht eure Adresse für die App (Redirect-URI). Du brauchst sie im nächsten Schritt. Ein Tippfehler im Hostnamen zeigt sich später beim Login als <code>redirect_uri mismatch</code>.</p>
+<div class="codewrap"><pre><code><span class="ph" data-ph="REDIRECT_URI">https://auth.srv123456.hstgr.cloud/oauth2/callback</span></code></pre></div>
+</div>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--app-anlegen">
+<h3 class="step" id="30-tenant-app-m365--app-anlegen">App anlegen</h3>
+<ol>
+<li>Öffne <a href="https://entra.microsoft.com" target="_blank" rel="noopener">entra.microsoft.com</a> und melde dich als Admin an.</li>
+<li><strong>Anwendungen → App-Registrierungen → „+ Neue Registrierung&quot;</strong>.</li>
+<li><strong>Name:</strong> <code>Mitarbyte KI-OS Gateway</code></li>
+<li><strong>Unterstützte Kontotypen:</strong> „Nur Konten in diesem Organisationsverzeichnis&quot;.</li>
+<li><strong>Umleitungs-URI:</strong> Plattform <strong>„Web&quot;</strong>, daneben die Adresse aus dem letzten Schritt.</li>
+<li><strong>„Registrieren&quot;</strong>.</li>
+</ol>
+</div>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--zwei-ids-kopieren">
+<h3 class="step" id="30-tenant-app-m365--zwei-ids-kopieren">Zwei IDs kopieren</h3>
+<p>Auf der Übersichtsseite der neuen App:</p>
+<ol>
+<li><strong>„Anwendungs-ID (Client)&quot;</strong> → das ist die <code>CLIENT_ID</code>.</li>
+<li><strong>„Verzeichnis-ID (Mandant)&quot;</strong> → das ist die <code>TENANT_ID</code>.</li>
+</ol>
+<p>Leg beide in euren Passwortmanager. Die <strong>Objekt-ID</strong> brauchst du nicht.</p>
+</div>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--geheimen-schluessel-erzeugen">
+<h3 class="step" id="30-tenant-app-m365--geheimen-schluessel-erzeugen">Geheimen Schlüssel erzeugen</h3>
+<ol>
+<li><strong>„Zertifikate &amp; Geheimnisse&quot; → „Geheime Clientschlüssel&quot; → „+ Neuer geheimer Clientschlüssel&quot;</strong>.</li>
+<li><strong>Gültig bis:</strong> 24 Monate.</li>
+<li><strong>„Hinzufügen&quot;</strong>, dann in der Spalte <strong>„Wert&quot;</strong> kopieren und sofort in den Passwortmanager legen. Das ist das <code>CLIENT_SECRET</code>.</li>
+</ol>
+<p>Der Wert ist nur jetzt sichtbar. Ist er weg, lösch den Schlüssel und erzeug einen neuen. Notier dir das Ablaufdatum: Läuft der Schlüssel ab, klappt der Login für niemanden mehr. Wir erinnern euch rechtzeitig.</p>
+</div>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--zustimmung-erteilen">
+<h3 class="step" id="30-tenant-app-m365--zustimmung-erteilen">Zustimmung erteilen</h3>
+<ol>
+<li><strong>„API-Berechtigungen&quot;</strong> öffnen. Der Eintrag <code>User.Read</code> reicht, du fügst nichts hinzu.</li>
+<li><strong>„Administratorzustimmung für [Organisation] erteilen&quot;</strong> → <strong>„Ja&quot;</strong>.</li>
+</ol>
+<p>Ist der Knopf grau, fehlt dir das Admin-Recht. Bitte einen Global Admin um diesen einen Klick.</p>
+<details class="meta"><summary>Fehler „kein Abonnement für Microsoft Graph&quot;?</summary>
+<p>Prüf oben rechts im Portal, ob das richtige Verzeichnis aktiv ist, also das mit euren Postfächern. Junge Tenants haben oft ein zweites, leeres Verzeichnis. Prüf danach, ob Microsoft-365-Lizenzen zugewiesen sind. Bleibt der Fehler, melde dich bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>. Ein Global Admin kann Microsoft Graph dann von Hand bereitstellen: <code>New-MgServicePrincipal -AppId 00000003-0000-0000-c000-000000000000</code>.</p>
 </details>
 </div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--die-redirect-uri">
-<h3 class="step" id="30-tenant-app-m365--die-redirect-uri">Die Redirect-URI</h3>
-<p>Für die Einrichtung braucht ihr <strong>eine URL</strong> — die <strong>Redirect-URI</strong>. Tippe dazu einmal den Hostnamen eurer VM ein (steht in <strong>hPanel → VPS → Übersicht</strong>, aus Teil 1) — die fertige URL erscheint automatisch hier und in allen weiteren Schritten:</p>
-<div class="ssform" data-form="redirect-uri"></div>
-<div class="codewrap"><pre><code><span class="ph" data-ph="REDIRECT_URI">https://auth.srv123456.hstgr.cloud/oauth2/callback</span></code></pre></div>
-<p>Ein Tippfehler im Hostnamen führt später zu einem <code>redirect_uri mismatch</code>-Fehler beim Login — im Zweifel den Hostnamen noch einmal mit hPanel abgleichen.</p>
-<blockquote><p>Gut zu wissen: Diese eine URL gilt für <strong>alle</strong> Mitarbeiter und alle Links. Kommt später ein neuer Kollege dazu, muss an der App-Registrierung <strong>nichts</strong> geändert werden.</p></blockquote>
-</div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--schritt-a1-app-registrierung-anlegen">
-<h3 class="step" id="30-tenant-app-m365--schritt-a1-app-registrierung-anlegen">Schritt A1 — App-Registrierung anlegen</h3>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--zweite-app-fuer-den-firmenordner" data-when="hub=cloud">
+<h3 class="step optional" id="30-tenant-app-m365--zweite-app-fuer-den-firmenordner">Zweite App für den Firmenordner</h3>
+<p>Euer Firmenwissen soll in eurem eigenen Microsoft 365 liegen. Dafür braucht es eine zweite App:</p>
 <ol>
-<li><a href="https://entra.microsoft.com" target="_blank" rel="noopener">https://entra.microsoft.com</a> öffnen und als Admin anmelden. (Alternativ <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> → Suche <code>App registrations</code>.)</li>
-<li><strong>Anwendungen → App-Registrierungen</strong> → <strong>„+ Neue Registrierung&quot;</strong>.</li>
-<li>Felder:</li>
-<ul>
-<li><strong>Name:</strong> <code>Mitarbyte KI-OS Gateway</code></li>
-<li><strong>Unterstützte Kontotypen:</strong> <strong>„Nur Konten in diesem Organisationsverzeichnis&quot;</strong> — Pflicht: so können sich nur eure eigenen Mitarbeiter anmelden. (In englischen Anleitungen heißt diese Option „Single tenant&quot;.)</li>
-<li><strong>Umleitungs-URI:</strong> Plattform <strong>„Web&quot;</strong>, daneben die Redirect-URI von oben einfügen.</li>
-</ul>
-<li><strong>„Registrieren&quot;</strong> klicken.</li>
-</ol>
-</div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--schritt-a2-tenant-id-und-client-id-notieren">
-<h3 class="step" id="30-tenant-app-m365--schritt-a2-tenant-id-und-client-id-notieren">Schritt A2 — TENANT_ID und CLIENT_ID notieren</h3>
-<p>Auf der <strong>Übersicht</strong>-Seite der neuen App:</p>
-<ol>
-<li><strong>„Anwendungs-ID (Client)&quot;</strong> kopieren → <strong><code>CLIENT_ID</code></strong>.</li>
-<li><strong>„Verzeichnis-ID (Mandant)&quot;</strong> kopieren → <strong><code>TENANT_ID</code></strong>.</li>
-</ol>
-<blockquote><p>Typischer Fehler: Nicht die <strong>Objekt-ID</strong> kopieren — das ist eine dritte UUID auf derselben Seite und wird nicht gebraucht.</p></blockquote>
-</div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--schritt-a3-client-secret-erzeugen">
-<h3 class="step" id="30-tenant-app-m365--schritt-a3-client-secret-erzeugen">Schritt A3 — CLIENT_SECRET erzeugen</h3>
-<p>Das Passwort der App — du siehst es <strong>nur einmal</strong>.</p>
-<ol>
-<li><strong>„Zertifikate &amp; Geheimnisse&quot;</strong> → Tab <strong>„Geheime Clientschlüssel&quot;</strong> → <strong>„+ Neuer geheimer Clientschlüssel&quot;</strong>.</li>
-<li><strong>Beschreibung:</strong> beliebig. <strong>Gültig bis:</strong> Empfehlung <strong><code>24 Monate</code></strong>.</li>
-<li><strong>„Hinzufügen&quot;</strong>, dann in der Spalte <strong>„Wert&quot;</strong> das Copy-Icon klicken und den Wert <strong>sofort</strong> in den Passwortmanager einfügen.</li>
-</ol>
-<blockquote><p>Nach dem Verlassen oder Neuladen der Seite ist der Wert maskiert und für immer weg. Wenn das passiert: alten Schlüssel löschen, neuen erzeugen.</p><p><strong>Notier dir das Ablaufdatum.</strong> Läuft das Secret ab, funktioniert der Login für alle nicht mehr. Wir erinnern euch rechtzeitig — der Austausch dauert dann fünf Minuten.</p></blockquote>
-</div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--schritt-a4-berechtigungen-pruefen-und-zustimmung-erteilen">
-<h3 class="step" id="30-tenant-app-m365--schritt-a4-berechtigungen-pruefen-und-zustimmung-erteilen">Schritt A4 — Berechtigungen prüfen und Zustimmung erteilen</h3>
-<ol>
-<li><strong>„API-Berechtigungen&quot;</strong> öffnen: Der Standard-Eintrag <strong><code>User.Read</code></strong> <strong>reicht, es muss nichts hinzugefügt werden</strong> — die App braucht nur Name und E-Mail des Anmeldenden.</li>
-<li>Über der Tabelle <strong>„Administratorzustimmung für [Organisation] erteilen&quot;</strong> klicken und mit <strong>„Ja&quot;</strong> bestätigen.</li>
-<ul>
-<li>Ohne diesen Klick sehen die Mitarbeiter beim ersten Login einen Zustimmungsdialog oder — je nach Einstellung — eine Sperre.</li>
-<li>Ist der Button grau: Dir fehlt das Admin-Recht → bitte einen Global Admin um genau diesen Klick.</li>
-</ul>
-</ol>
-<blockquote><p><strong>Falls die Zustimmung mit „kein Abonnement (bzw. kein Dienstprinzipal) für die folgende(n) API(s): Microsoft Graph&quot; abbricht:</strong> Das liegt nicht an der App, sondern am Verzeichnis — dort fehlt Microsoft Graph selbst. Zwei Dinge prüfen, in dieser Reihenfolge: <strong>(1)</strong> Ist oben rechts im Portal das <strong>richtige Verzeichnis</strong> aktiv, also das mit euren echten Postfächern? Bei jungen Tenants existiert oft ein zweites, leeres Verzeichnis (typisch: über ein Azure-Abo entstanden) — das zeigt genau dieses Symptom. <strong>(2)</strong> Sind <strong>Microsoft-365-Lizenzen</strong> zugewiesen und aktiv? Ohne aktives Abo wird Graph im Verzeichnis nicht bereitgestellt. Erst wenn beides stimmt und der Fehler bleibt, legt ein Globaler Administrator den Dienstprinzipal von Hand an: <code>New-MgServicePrincipal -AppId 00000003-0000-0000-c000-000000000000</code>. Meldet euch gern bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>, bevor ihr das tut.</p></blockquote>
-</div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--schritt-a5-checkliste-diese-drei-werte-hast-du-jetzt">
-<h3 class="step" id="30-tenant-app-m365--schritt-a5-checkliste-diese-drei-werte-hast-du-jetzt">Schritt A5 — Checkliste: diese drei Werte hast du jetzt</h3>
-<div class="codewrap"><pre><code>TENANT_ID      = 00000000-1111-2222-3333-444444444444
-CLIENT_ID      = b1a2c3d4-e5f6-7890-abcd-ef1234567890
-CLIENT_SECRET  = Xyz~aBcD.....EfGh</code></pre></div>
-<p><strong>Nichts davon per Mail schicken</strong> — die Übergabe passiert gesammelt über das Browser-Terminal der VM (<strong>Werte übergeben</strong> unten); das <code>CLIENT_SECRET</code> bleibt dabei komplett auf eurer VM.</p>
-</div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--schritt-a6-zweite-app-fuer-den-firmenordner-sync" data-when="hub=cloud">
-<h3 class="step optional" id="30-tenant-app-m365--schritt-a6-zweite-app-fuer-den-firmenordner-sync">Schritt A6 — Zweite App für den Firmenordner-Sync</h3>
-<p>Dieser Schritt gehört zum <strong>Firmenordner-Sync</strong>: Euer gemeinsames Firmenwissen liegt dann in eurem eigenen Microsoft 365 und erscheint im KI-OS als ganz normaler Ordner. Da du ohnehin in Entra angemeldet bist, dauert es nur ein paar Minuten:</p>
-<blockquote><p>Das hat <strong>nichts</strong> mit einer Anbindung eurer bestehenden SharePoint-Bibliotheken an die KI zu tun — die läuft über eine eigene App, die wir separat mit euch aufsetzen. Hier geht es allein um den Ordner, in dem euer Firmenwissen liegt.</p></blockquote>
-<ol>
-<li>Wie in Schritt A1: <strong>App-Registrierungen</strong> → <strong>„+ Neue Registrierung&quot;</strong>.</li>
-<li>Felder:</li>
-<ul>
-<li><strong>Name:</strong> <code>Mitarbyte KI-OS Cloud-Sync</code></li>
-<li><strong>Unterstützte Kontotypen:</strong> <strong>„Nur Konten in diesem Organisationsverzeichnis&quot;</strong> (wie bei der ersten App).</li>
-<li><strong>Umleitungs-URI:</strong> Plattform <strong>„Öffentlicher Client/nativ (mobil &amp; Desktop)&quot;</strong> — diesmal <strong>nicht</strong> „Web&quot; —, daneben diese URL mit <strong>eurer</strong> <code>TENANT_ID</code> aus Schritt A2:</li>
-</ul>
+<li><strong>App-Registrierungen → „+ Neue Registrierung&quot;</strong>, Name <code>Mitarbyte KI-OS Cloud-Sync</code>, „Nur Konten in diesem Organisationsverzeichnis&quot;.</li>
+<li><strong>Umleitungs-URI:</strong> Plattform <strong>„Öffentlicher Client/nativ&quot;</strong>, Adresse mit eurer <code>TENANT_ID</code>:</li>
 </ol>
 <div class="codewrap"><pre><code>https://login.microsoftonline.com/&lt;TENANT_ID&gt;/oauth2/nativeclient</code></pre></div>
-<blockquote><p>Wichtig: die <strong>eigene Tenant-ID</strong> einsetzen, <strong>nicht</strong> die im Netz oft gezeigte Variante mit <code>/common/</code> — mit <code>/common/</code> schlägt der Sync-Login später mit dem Fehler <code>AADSTS50011</code> fehl (und zwar erst <strong>nach</strong> Anmeldung + MFA, der Fehler fällt also nicht sofort auf).</p></blockquote>
 <ol start="3">
-<li><strong>„Registrieren&quot;</strong> klicken.</li>
-<li><strong>„Authentifizierung&quot;</strong> → unter <strong>„Erweiterte Einstellungen&quot;</strong> die Option <strong>„Öffentliche Clientflows zulassen&quot;</strong> auf <strong>„Ja&quot;</strong> stellen und speichern. Diese App hat bewusst <strong>kein</strong> Client-Secret.</li>
-<li><strong>„API-Berechtigungen&quot;</strong> → <strong>„+ Berechtigung hinzufügen&quot;</strong> → <strong>Microsoft Graph</strong> → <strong>„Delegierte Berechtigungen&quot;</strong> (nicht „Anwendungsberechtigungen&quot; — der Sync handelt immer als der angemeldete Mitarbeiter) → nacheinander suchen und ankreuzen: <code>Files.ReadWrite</code>, <code>Files.ReadWrite.All</code>, <code>Sites.ReadWrite.All</code>, <code>offline_access</code> → <strong>„Berechtigungen hinzufügen&quot;</strong>.</li>
-<li>Über der Tabelle <strong>„Administratorzustimmung für [Organisation] erteilen&quot;</strong> klicken und bestätigen — sonst sieht jeder Mitarbeiter beim ersten Sync-Login einen Zustimmungsdialog.</li>
-<li>Von der <strong>Übersicht</strong>-Seite die <strong>„Anwendungs-ID (Client)&quot;</strong> kopieren und notieren — sie wird bei <strong>Werte übergeben</strong> (unten) mit abgefragt. Diese <code>application_id</code> ist <strong>kein Geheimnis</strong> (die App hat bewusst kein Secret).</li>
+<li><strong>„Registrieren&quot;</strong>, dann <strong>„Authentifizierung&quot;</strong> → <strong>„Öffentliche Clientflows zulassen&quot;</strong> auf <strong>„Ja&quot;</strong> und speichern. Diese App bekommt kein Secret.</li>
+<li><strong>„API-Berechtigungen&quot; → „+ Berechtigung hinzufügen&quot; → Microsoft Graph → „Delegierte Berechtigungen&quot;</strong>: <code>Files.ReadWrite</code>, <code>Files.ReadWrite.All</code>, <code>Sites.ReadWrite.All</code>, <code>offline_access</code> → hinzufügen → <strong>Administratorzustimmung erteilen</strong>.</li>
+<li>Die <strong>„Anwendungs-ID (Client)&quot;</strong> dieser App notieren. Der Befehl im nächsten Schritt fragt danach.</li>
 </ol>
-<blockquote><p>Warum eine zweite App? Der Sync meldet sich <strong>pro Mitarbeiter mit dessen eigenem Firmen-Konto</strong> an — jede Änderung erscheint in SharePoint unter dem echten Autor, und jeder erreicht nur, was er ohnehin darf. Getrennte Apps heißen außerdem: ihr könnt den Sync jederzeit abschalten, ohne den VM-Login anzufassen.</p></blockquote>
+<p>Setz die eigene Tenant-ID ein, nicht <code>/common/</code>. Sonst scheitert die Anmeldung später mit <code>AADSTS50011</code>.</p>
 </div>
-<div class="slide" data-slide="step" data-step="30-tenant-app-m365--werte-uebergeben-im-browser-terminal-der-vm">
-<h3 class="step" id="30-tenant-app-m365--werte-uebergeben-im-browser-terminal-der-vm">Werte übergeben: im Browser-Terminal der VM</h3>
-<p>Alle Werte aus A5 (plus die Login-Adressen der Mitarbeiter) übergibst du direkt auf eurer VM — <strong>nichts davon geht per Mail oder Chat</strong>, das Secret verlässt eure VM nie:</p>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--werte-auf-der-vm-eintragen">
+<h3 class="step" id="30-tenant-app-m365--werte-auf-der-vm-eintragen">Werte auf der VM eintragen</h3>
+<p>Die Werte gibst du direkt auf eurer VM ein. Das Secret verlässt die VM dabei nie.</p>
 <ol>
-<li>In <strong>hPanel → VPS → Übersicht</strong> das <strong>Browser-Terminal</strong> öffnen (schwarzes Terminal-Fenster im Browser) und als <code>root</code> mit dem Root-Passwort aus Teil 1 anmelden.</li>
-<li>Diese Zeile einfügen (Rechtsklick → Einfügen) und Enter drücken:</li>
+<li><strong>hPanel → VPS → Übersicht → „Browser-Terminal&quot;</strong> öffnen.</li>
+<li>Als <code>root</code> mit dem Root-Passwort anmelden.</li>
+<li>Diese Zeile einfügen und Enter drücken:</li>
 </ol>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh idp</code></pre></div>
-<ol start="3">
-<li>Das Skript fragt die Werte einzeln ab (mit Prüfung auf Tippfehler): <code>TENANT_ID</code>, <code>CLIENT_ID</code>, <code>CLIENT_SECRET</code> — die Secret-Eingabe bleibt unsichtbar, das ist Absicht. Danach fragt es optional nach einer <code>application_id</code>: die braucht ihr nur, wenn Schritt A6 bei euch dabei war — sonst einfach Enter drücken. Zum Schluss <strong>pro Mitarbeiter die Login-E-Mail-Adresse</strong> (für die bei der Registrierung angegebenen User<span class="ph" data-ph="USERS_KLAMMER"></span>) — exakt den <strong>UPN</strong> (die Anmelde-Adresse, mit der sich der Mitarbeiter bei Microsoft anmeldet), <strong>keine Alias-Adresse</strong>: sonst funktioniert der Login zwar, der Zugriff wird aber trotzdem mit 403 abgewiesen.</li>
-<li>Zum Schluss <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> <strong>kurz Bescheid geben</strong> („Teil 3 ist erledigt&quot;) — dann geht&#x27;s bei uns weiter. Tippfehler oder ein neues Secret? Einfach denselben Befehl noch einmal ausführen, er übernimmt die bisherigen Werte als Vorschlag.</li>
+<ol start="4">
+<li>Das Skript fragt nacheinander <code>TENANT_ID</code>, <code>CLIENT_ID</code> und <code>CLIENT_SECRET</code>. Die Secret-Eingabe bleibt unsichtbar, das ist Absicht.</li>
+<li>Am Ende fragt es je Mitarbeiter<span class="ph" data-ph="USERS_KLAMMER"></span> die Adresse, mit der er sich bei Microsoft anmeldet. Keine Alias-Adresse, sonst wird er später abgewiesen.</li>
 </ol>
-<blockquote><p>Fallback, falls das Browser-Terminal partout nicht will: Werte ausnahmsweise über <a href="https://onetimesecret.com/" target="_blank" rel="noopener">onetimesecret.com</a> an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> schicken (das <code>CLIENT_SECRET</code> nie per normaler Mail) — das Terminal ist aber der Normalweg.</p></blockquote>
-<details class="meta"><summary>Zugang jederzeit entziehbar</summary>
-<ul>
-<li><strong>Einzelner Mitarbeiter:</strong> kurze Nachricht an uns — wir entfernen ihn aus der Zulassungsliste, seine Links sind sofort tot und laufende Sitzungen werden beendet.</li>
-<li><strong>Ganzes Unternehmen:</strong> ihr löscht die App-Registrierung (oder nur das Secret) in eurem eigenen Portal. Dann kann sich niemand mehr über den Browser anmelden — ohne dass ihr uns fragen müsst.</li>
-<li>Das ist unabhängig vom SSH-Zugang aus Teil 1, den ihr wie dort beschrieben separat entfernen könnt.</li>
-</ul>
-</details>
-<details class="meta"><summary>TL;DR</summary>
-<ol>
-<li>Redirect-URI: Hostname aus hPanel → VPS → Übersicht oben ins Feld tippen — die fertige URL erscheint überall in der Anleitung.</li>
-<li>Entra → App-Registrierungen → Neue Registrierung, <strong>Single tenant</strong>, Redirect-URI als <strong>Web</strong>. <code>CLIENT_ID</code> + <code>TENANT_ID</code> notieren, Client-Secret erzeugen (24 Monate), <strong>Admin-Zustimmung</strong> klicken. Keine zusätzlichen Berechtigungen nötig.</li>
-<li>Werte im <strong>Browser-Terminal der VM</strong> hinterlegen: <code>bash /root/mitarbyte.sh idp</code> (fragt IDs, Secret und die Login-Adressen aller Mitarbeiter ab — exakt der UPN, kein Alias; das Secret bleibt auf eurer VM). Danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> kurz Bescheid geben.</li>
-<li>Wir schalten frei und schicken jedem seine zwei Links. Anmeldung = normales Firmen-Login, kein weiteres Passwort.</li>
-</ol>
-</details>
+<p>Vertippt? Führ den Befehl einfach noch einmal aus, er schlägt die bisherigen Werte vor. Klappt das Browser-Terminal gar nicht, melde dich bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>.</p>
+</div>
+<div class="slide" data-slide="step" data-step="30-tenant-app-m365--bei-mitarbyte-anmelden">
+<h3 class="step" id="30-tenant-app-m365--bei-mitarbyte-anmelden">Bei Mitarbyte anmelden</h3>
+<p>Erst jetzt kann Mitarbyte eure VM einrichten. Schick uns die Angaben unten. Passwörter oder Secrets fragen wir nicht ab.</p>
+<div class="ssform" data-form="registration"></div>
 </div>
 </section>
 <section class="block" id="block-35-anbindungen-m365" data-block="35-anbindungen-m365" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 4 — Outlook &amp; SharePoint anbinden</h2>
-<p>Dieser Teil ist <strong>einmalig pro Unternehmen</strong> und wird von eurem Microsoft-365-Admin gemacht. Zeitaufwand: <strong>20–30 Minuten</strong>. <strong>Voraussetzung:</strong> Ein Admin mit dem Recht, in eurem Microsoft 365 neue Apps einzutragen („App-Registrierung&quot;) und Berechtigungen freizugeben. Du kannst diesen Teil vor oder nach der Einrichtung der VM erledigen. Kommt er später, rollt Mitarbyte die Anbindung nachträglich aus, ohne dass die Mitarbeiter etwas neu einrichten müssen.</p>
-<details class="meta"><summary>Was die KI damit kann</summary>
-<ul>
-<li><strong>Outlook:</strong> Die KI liest und schreibt Mails und Termine <strong>im Namen des Mitarbeiters</strong>, der sie gerade nutzt. Jeder meldet sich dafür in Teil 5 einmal selbst an. Die KI sieht also genau das, was der Mitarbeiter ohnehin sieht, nicht mehr.</li>
-<li><strong>SharePoint:</strong> Die KI arbeitet mit Dokumenten ebenfalls <strong>im Namen des Mitarbeiters</strong>: nur auf den Sites aus eurer Tabelle und nur mit dem, was er dort selbst darf. Auch hier meldet sich jeder in Teil 5 einmal an.</li>
-<li>Beides läuft über <strong>eine eigene App</strong> („Mitarbyte KI-OS M365&quot;), getrennt von der Login-App aus Teil 3. Ihr könnt die Anbindung also jederzeit abschalten, ohne den Zugang zur VM anzufassen.</li>
-<li>Die Werte bleiben auf <strong>eurer VM</strong>. Nichts davon geht per Mail an Mitarbyte.</li>
-</ul>
-</details>
+<p>Damit die KI mit Mails, Terminen und SharePoint-Dokumenten arbeitet, legt euer Microsoft-365-Admin eine zweite App an. Das dauert 20 bis 30 Minuten.</p>
+<p>Die KI handelt dabei immer als der Mitarbeiter, der sie gerade nutzt. Sie sieht nur, was er selbst sehen darf. Jeder Mitarbeiter meldet sich später einmal selbst an.</p>
 </div>
 <div class="slide" data-slide="step" data-step="35-anbindungen-m365--sites-und-postfaecher-festlegen">
 <h3 class="step" id="35-anbindungen-m365--sites-und-postfaecher-festlegen">Sites und Postfächer festlegen</h3>
-<p>Überlegt vorab kurz, was die KI erreichen soll, und notiert es in einer kleinen Tabelle:</p>
-<div class="tablewrap"><table><thead><tr><th>Was</th><th>Beispiel</th><th>Wofür</th></tr></thead><tbody><tr><td>SharePoint-Sites</td><td><code>https://firma.sharepoint.com/sites/Verwaltung</code></td><td>Dokumente, mit denen die KI arbeiten soll</td></tr><tr><td>Nur lesen oder auch schreiben?</td><td>nur lesen</td><td>Muss zur SharePoint-Berechtigung weiter unten passen</td></tr><tr><td>Geteilte Postfächer je Mitarbeiter</td><td>Max: <code>info@firma.de</code>, <code>service@firma.de</code></td><td>Postfächer, die der Mitarbeiter schon heute mitbenutzt</td></tr><tr><td>Assistenten-Postfach (optional)</td><td><code>ki-os@firma.de</code></td><td>Eine eigene Adresse, unter der die KI sichtbar sendet</td></tr></tbody></table></div>
-<p>Der Unterschied zwischen den beiden Postfach-Arten:</p>
-<ul>
-<li><strong>Geteiltes Postfach:</strong> Der Mitarbeiter hat heute schon Zugriff darauf (Freigabe in Exchange). Die KI nutzt es über seine Anmeldung mit, es braucht <strong>keinen eigenen Login</strong>.</li>
-<li><strong>Assistenten-Postfach:</strong> Ein Konto <strong>mit eigener Anmeldung und eigener Lizenz</strong>. Die KI meldet sich damit selbst an und schreibt unter dieser Adresse. Ein freigegebenes Postfach reicht dafür nicht: Microsoft sieht dort keine direkte Anmeldung vor, und die lizenzfreie Nutzung setzt genau das voraus.</li>
-</ul>
-<p>Die Adresse einer SharePoint-Site kopierst du am einfachsten aus der Adresszeile, wenn ihre Startseite offen ist: alles bis einschließlich des Site-Namens. Soll die KI auch auf eure <strong>Startseite</strong> (das „Intranet“, <code>https://firma.sharepoint.com</code> ohne <code>/sites/…</code>), trägst du genau diese Adresse ein, sie ist eine Site wie jede andere.</p>
+<p>Schreib kurz auf, was die KI erreichen soll. Der Befehl am Ende fragt genau das ab.</p>
+<div class="tablewrap"><table><thead><tr><th>Was</th><th>Beispiel</th></tr></thead><tbody><tr><td>SharePoint-Sites</td><td><code>https://firma.sharepoint.com/sites/Verwaltung</code></td></tr><tr><td>Nur lesen oder auch schreiben?</td><td>nur lesen</td></tr><tr><td>Geteilte Postfächer je Mitarbeiter</td><td>Max: <code>info@firma.de</code>, <code>service@firma.de</code></td></tr><tr><td>Assistenten-Postfach (optional)</td><td><code>ki-os@firma.de</code></td></tr></tbody></table></div>
+<p>Die Site-Adresse kopierst du aus der Adresszeile, wenn ihre Startseite offen ist. Eure Startseite ohne <code>/sites/…</code> ist auch eine Site.</p>
+<details class="meta"><summary>Geteiltes oder Assistenten-Postfach?</summary>
+<p>Ein <strong>geteiltes Postfach</strong> nutzt der Mitarbeiter heute schon mit. Die KI nutzt es über seine Anmeldung, ohne eigenen Login.</p>
+<p>Ein <strong>Assistenten-Postfach</strong> ist ein eigenes Konto mit eigener Anmeldung und Lizenz. Die KI schreibt dann sichtbar unter dieser Adresse. Ein freigegebenes Postfach reicht dafür nicht.</p>
+</details>
 </div>
-<div class="slide" data-slide="step" data-step="35-anbindungen-m365--app-registrierung-anlegen">
-<h3 class="step" id="35-anbindungen-m365--app-registrierung-anlegen">App-Registrierung anlegen</h3>
+<div class="slide" data-slide="step" data-step="35-anbindungen-m365--app-anlegen">
+<h3 class="step" id="35-anbindungen-m365--app-anlegen">App anlegen</h3>
 <ol>
-<li><a href="https://entra.microsoft.com" target="_blank" rel="noopener">https://entra.microsoft.com</a> öffnen und als Admin anmelden.</li>
-<li><strong>Anwendungen → App-Registrierungen</strong> → <strong>„+ Neue Registrierung&quot;</strong>.</li>
-<li>Felder:</li>
-<ul>
+<li>Öffne <a href="https://entra.microsoft.com" target="_blank" rel="noopener">entra.microsoft.com</a> und melde dich als Admin an.</li>
+<li><strong>Anwendungen → App-Registrierungen → „+ Neue Registrierung&quot;</strong>.</li>
 <li><strong>Name:</strong> <code>Mitarbyte KI-OS M365</code></li>
-<li><strong>Unterstützte Kontotypen:</strong> <strong>„Nur Konten in diesem Organisationsverzeichnis&quot;</strong> („Single tenant&quot;).</li>
+<li><strong>Unterstützte Kontotypen:</strong> „Nur Konten in diesem Organisationsverzeichnis&quot;.</li>
 <li><strong>Umleitungs-URI:</strong> Plattform <strong>„Web&quot;</strong>, daneben:</li>
-</ul>
 </ol>
 <div class="codewrap"><pre><code>http://localhost:3333/auth/callback</code></pre></div>
-<ol start="4">
-<li><strong>„Registrieren&quot;</strong> klicken.</li>
+<ol start="6">
+<li><strong>„Registrieren&quot;</strong>.</li>
 </ol>
-<blockquote><p>Ja, <code>localhost</code> ist hier richtig: Die Anmeldung der Mitarbeiter läuft später im Browser <strong>auf der VM</strong>, und dort ist die Adresse genau diese. Ein Tippfehler zeigt sich erst beim ersten Outlook-Login als <code>redirect_uri mismatch</code>.</p></blockquote>
+<p><code>localhost</code> ist hier richtig: Die Anmeldung läuft später im Browser auf der VM.</p>
 </div>
-<div class="slide" data-slide="step" data-step="35-anbindungen-m365--tenant-id-und-client-id-notieren">
-<h3 class="step" id="35-anbindungen-m365--tenant-id-und-client-id-notieren">TENANT_ID und CLIENT_ID notieren</h3>
-<p>Auf der <strong>Übersicht</strong>-Seite der neuen App:</p>
+<div class="slide" data-slide="step" data-step="35-anbindungen-m365--zwei-ids-kopieren">
+<h3 class="step" id="35-anbindungen-m365--zwei-ids-kopieren">Zwei IDs kopieren</h3>
+<p>Auf der Übersichtsseite der neuen App:</p>
 <ol>
-<li><strong>„Anwendungs-ID (Client)&quot;</strong> kopieren → <strong><code>CLIENT_ID</code></strong>.</li>
-<li><strong>„Verzeichnis-ID (Mandant)&quot;</strong> kopieren → <strong><code>TENANT_ID</code></strong>. Habt ihr Teil 3 schon gemacht, ist das dieselbe wie dort.</li>
+<li><strong>„Anwendungs-ID (Client)&quot;</strong> → <code>CLIENT_ID</code>.</li>
+<li><strong>„Verzeichnis-ID (Mandant)&quot;</strong> → <code>TENANT_ID</code>. Sie ist dieselbe wie beim Firmen-Login.</li>
 </ol>
-<blockquote><p>Nicht die <strong>Objekt-ID</strong> kopieren — das ist eine dritte UUID auf derselben Seite und wird nicht gebraucht.</p></blockquote>
 </div>
-<div class="slide" data-slide="step" data-step="35-anbindungen-m365--client-secret-erzeugen">
-<h3 class="step" id="35-anbindungen-m365--client-secret-erzeugen">CLIENT_SECRET erzeugen</h3>
+<div class="slide" data-slide="step" data-step="35-anbindungen-m365--geheimen-schluessel-erzeugen">
+<h3 class="step" id="35-anbindungen-m365--geheimen-schluessel-erzeugen">Geheimen Schlüssel erzeugen</h3>
 <ol>
-<li><strong>„Zertifikate &amp; Geheimnisse&quot;</strong> → Tab <strong>„Geheime Clientschlüssel&quot;</strong> → <strong>„+ Neuer geheimer Clientschlüssel&quot;</strong>.</li>
-<li><strong>Beschreibung:</strong> beliebig. <strong>Gültig bis:</strong> Empfehlung <strong><code>24 Monate</code></strong>.</li>
-<li><strong>„Hinzufügen&quot;</strong>, dann in der Spalte <strong>„Wert&quot;</strong> das Copy-Icon klicken und den Wert <strong>sofort</strong> in den Passwortmanager einfügen.</li>
+<li><strong>„Zertifikate &amp; Geheimnisse&quot; → „Geheime Clientschlüssel&quot; → „+ Neuer geheimer Clientschlüssel&quot;</strong>.</li>
+<li><strong>Gültig bis:</strong> 24 Monate.</li>
+<li><strong>„Hinzufügen&quot;</strong>, in der Spalte <strong>„Wert&quot;</strong> kopieren und sofort in den Passwortmanager legen. Das ist das <code>CLIENT_SECRET</code>.</li>
 </ol>
-<blockquote><p>Der Wert ist nur jetzt sichtbar. Nach dem Neuladen ist er maskiert — dann alten Schlüssel löschen und einen neuen erzeugen. <strong>Notier dir das Ablaufdatum:</strong> läuft das Secret ab, stehen Outlook und SharePoint für alle still.</p></blockquote>
+<p>Der Wert ist nur jetzt sichtbar. Läuft er ab, stehen Outlook und SharePoint für alle still. Notier dir das Datum.</p>
 </div>
 <div class="slide" data-slide="step" data-step="35-anbindungen-m365--berechtigungen-fuer-outlook" data-when="tool=outlook">
 <h3 class="step" id="35-anbindungen-m365--berechtigungen-fuer-outlook">Berechtigungen für Outlook</h3>
 <ol>
-<li><strong>„API-Berechtigungen&quot;</strong> → <strong>„+ Berechtigung hinzufügen&quot;</strong> → <strong>Microsoft Graph</strong> → <strong>„Delegierte Berechtigungen&quot;</strong>.</li>
-<li>Nacheinander suchen und ankreuzen:</li>
+<li><strong>„API-Berechtigungen&quot; → „+ Berechtigung hinzufügen&quot; → Microsoft Graph → „Delegierte Berechtigungen&quot;</strong>.</li>
+<li>Diese ankreuzen:</li>
 </ol>
 <div class="codewrap"><pre><code>offline_access  User.Read
 Mail.Read  Mail.ReadWrite  Mail.Send
@@ -904,74 +836,46 @@ Mail.Read.Shared  Mail.ReadWrite.Shared  Mail.Send.Shared
 Calendars.Read  Calendars.ReadWrite
 Files.Read  Files.ReadWrite</code></pre></div>
 <ol start="3">
-<li><strong>„Berechtigungen hinzufügen&quot;</strong>, danach über der Tabelle <strong>„Administratorzustimmung für [Organisation] erteilen&quot;</strong> klicken und bestätigen.</li>
+<li><strong>„Berechtigungen hinzufügen&quot;</strong>, dann <strong>„Administratorzustimmung für [Organisation] erteilen&quot;</strong>.</li>
 </ol>
-<blockquote><p>„Delegiert&quot; heißt: Die KI handelt immer <strong>als der angemeldete Mitarbeiter</strong>. Die <code>.Shared</code>-Berechtigungen öffnen kein fremdes Postfach, sie erlauben nur, was Exchange dem Mitarbeiter ohnehin freigegeben hat.</p></blockquote>
+<p>Die <code>.Shared</code>-Rechte öffnen kein fremdes Postfach. Sie erlauben nur, was Exchange dem Mitarbeiter schon freigegeben hat.</p>
 </div>
 <div class="slide" data-slide="step" data-step="35-anbindungen-m365--berechtigung-fuer-sharepoint" data-when="tool=sharepoint">
 <h3 class="step" id="35-anbindungen-m365--berechtigung-fuer-sharepoint">Berechtigung für SharePoint</h3>
-<p>SharePoint läuft wie Outlook <strong>delegiert</strong>, in derselben App:</p>
 <ol>
-<li><strong>„API-Berechtigungen&quot;</strong> → <strong>„+ Berechtigung hinzufügen&quot;</strong> → <strong>Microsoft Graph</strong> → <strong>„Delegierte Berechtigungen&quot;</strong>.</li>
-<li>Passend zu eurer Tabelle <strong>genau eine</strong> davon ankreuzen. Ohne Outlook zusätzlich <code>offline_access</code>.</li>
+<li><strong>„API-Berechtigungen&quot; → „+ Berechtigung hinzufügen&quot; → Microsoft Graph → „Delegierte Berechtigungen&quot;</strong>.</li>
+<li>Genau <strong>eine</strong> davon ankreuzen. Ohne Outlook zusätzlich <code>offline_access</code>.</li>
 </ol>
 <div class="codewrap"><pre><code>Sites.Read.All        KI liest nur
 Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div>
 <ol start="3">
-<li><strong>„Berechtigungen hinzufügen&quot;</strong>, danach <strong>„Administratorzustimmung für [Organisation] erteilen&quot;</strong> klicken und bestätigen.</li>
-<li><strong>„Authentifizierung&quot;</strong> → bei der Plattform <strong>„Web&quot;</strong> → <strong>„URI hinzufügen&quot;</strong>, diese Adresse eintragen und <strong>„Speichern&quot;</strong>:</li>
+<li><strong>„Berechtigungen hinzufügen&quot;</strong>, dann <strong>„Administratorzustimmung für [Organisation] erteilen&quot;</strong>.</li>
+<li><strong>„Authentifizierung&quot;</strong> → bei <strong>„Web&quot;</strong> → <strong>„URI hinzufügen&quot;</strong>, diese Adresse eintragen, <strong>„Speichern&quot;</strong>:</li>
 </ol>
 <div class="codewrap"><pre><code>http://localhost:3334/auth/callback</code></pre></div>
-<blockquote><p>„Delegiert&quot; heißt auch hier: Die KI handelt <strong>als der angemeldete Mitarbeiter</strong>. Sie sieht nur Sites und Dateien, die er selbst sehen darf, und mit <code>Sites.Read.All</code> ändert sie nichts, auch dort nicht, wo er selbst schreiben dürfte. Beides setzt Microsoft durch. Auf welche Sites die KI davon zugreift, legt ihr zusätzlich mit der Tabelle fest.</p></blockquote>
-<blockquote><p>Eine Anwendungsberechtigung und eine Freigabe je Site im Graph Explorer braucht es nicht. Ist SharePoint bei euch schon über <code>Sites.Selected</code> angebunden, bleibt das so und ihr müsst nichts ändern.</p></blockquote>
+<p>Ist SharePoint bei euch schon über <code>Sites.Selected</code> angebunden, bleibt das so.</p>
 </div>
-<div class="slide" data-slide="step" data-step="35-anbindungen-m365--freigaben-fuer-geteilte-postfaecher" data-when="tool=outlook">
-<h3 class="step optional" id="35-anbindungen-m365--freigaben-fuer-geteilte-postfaecher">Freigaben für geteilte Postfächer</h3>
-<p>Nur nötig, wenn ihr in der Tabelle oben geteilte Postfächer oder ein Assistenten-Postfach eingetragen habt.</p>
+<div class="slide" data-slide="step" data-step="35-anbindungen-m365--geteilte-postfaecher-freigeben" data-when="tool=outlook">
+<h3 class="step optional" id="35-anbindungen-m365--geteilte-postfaecher-freigeben">Geteilte Postfächer freigeben</h3>
+<p>Nur nötig, wenn ihr geteilte Postfächer nutzt.</p>
 <ol>
-<li><a href="https://admin.exchange.microsoft.com" target="_blank" rel="noopener">Exchange Admin Center</a> → <strong>Empfänger → Postfächer</strong> → das geteilte Postfach anklicken → <strong>Delegierung</strong>.</li>
-<li>Für jeden Mitarbeiter, der das Postfach mit der KI nutzen soll: <strong>„Vollzugriff&quot;</strong> und <strong>„Senden als&quot;</strong> hinzufügen.</li>
-<li><strong>Assistenten-Postfach:</strong> braucht keine Delegierung, aber eine eigene Anmeldung mit eigener Lizenz. Das Konto muss sich also mit Kennwort und, falls bei euch üblich, mit Zwei-Faktor-Anmeldung einloggen können.</li>
+<li><a href="https://admin.exchange.microsoft.com" target="_blank" rel="noopener">Exchange Admin Center</a> → <strong>Empfänger → Postfächer</strong> → Postfach anklicken → <strong>Delegierung</strong>.</li>
+<li>Für jeden Mitarbeiter <strong>„Vollzugriff&quot;</strong> und <strong>„Senden als&quot;</strong> hinzufügen.</li>
 </ol>
-<blockquote><p>Exchange braucht für neue Freigaben manchmal bis zu einer Stunde. Meldet ein Mitarbeiter direkt danach „kein Zugriff&quot;, später noch einmal versuchen.</p></blockquote>
+<p>Exchange braucht dafür manchmal bis zu einer Stunde.</p>
 </div>
-<div class="slide" data-slide="step" data-step="35-anbindungen-m365--werte-uebergeben-im-browser-terminal-der-vm">
-<h3 class="step" id="35-anbindungen-m365--werte-uebergeben-im-browser-terminal-der-vm">Werte übergeben: im Browser-Terminal der VM</h3>
-<p>Die Werte gibst du direkt auf eurer VM ein. <strong>Nichts davon geht per Mail oder Chat</strong>, das Secret verlässt eure VM nie.</p>
+<div class="slide" data-slide="step" data-step="35-anbindungen-m365--werte-auf-der-vm-eintragen">
+<h3 class="step" id="35-anbindungen-m365--werte-auf-der-vm-eintragen">Werte auf der VM eintragen</h3>
 <ol>
-<li>In <strong>hPanel → VPS → Übersicht</strong> das <strong>Browser-Terminal</strong> öffnen und als <code>root</code> anmelden.</li>
+<li><strong>hPanel → VPS → Übersicht → „Browser-Terminal&quot;</strong> öffnen und als <code>root</code> anmelden.</li>
 <li>Diese Zeile einfügen und Enter drücken:</li>
 </ol>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh m365</code></pre></div>
 <ol start="3">
-<li>Das Skript fragt der Reihe nach: <code>TENANT_ID</code> (Vorschlag aus Teil 3, falls vorhanden), <code>CLIENT_ID</code>, <code>CLIENT_SECRET</code> (die Eingabe bleibt unsichtbar), ob Outlook und SharePoint angebunden werden, die <strong>Site-Adressen</strong> und ob die KI dort nur lesen darf, <strong>pro Mitarbeiter</strong><span class="ph" data-ph="USERS_KLAMMER"></span> die geteilten Postfächer und zum Schluss das Assistenten-Postfach samt der Mitarbeiter, die es nutzen.</li>
-<li>Danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> <strong>kurz Bescheid geben</strong> („Teil 4 ist erledigt&quot;). Neue Site oder neues Secret? Einfach denselben Befehl noch einmal ausführen, er übernimmt die bisherigen Werte als Vorschlag.</li>
+<li>Das Skript fragt nacheinander: <code>TENANT_ID</code>, <code>CLIENT_ID</code>, <code>CLIENT_SECRET</code> (unsichtbar), Outlook und SharePoint ja oder nein, die Sites aus deiner Liste, je Mitarbeiter<span class="ph" data-ph="USERS_KLAMMER"></span> die geteilten Postfächer und das Assistenten-Postfach.</li>
+<li>Gib <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> kurz Bescheid, dass die Anbindung fertig ist.</li>
 </ol>
-<blockquote><p>Fallback, falls das Browser-Terminal nicht will: Werte ausnahmsweise über <a href="https://onetimesecret.com/" target="_blank" rel="noopener">onetimesecret.com</a> an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> schicken, das <code>CLIENT_SECRET</code> nie per normaler Mail.</p></blockquote>
-<details class="meta"><summary>Anmeldung der Mitarbeiter</summary>
-<ul>
-<li><strong>Outlook:</strong> Jeder Mitarbeiter meldet sich einmal selbst an, in Teil 5 („Outlook für die KI freischalten&quot;): Er sagt seinem Assistenten „Melde mich bei Outlook an&quot; und loggt sich <span class="ph" data-ph="LOGIN_ORT">im Browser der VM (Bot Screen bzw. VM-Desktop)</span> mit seinem Firmen-Konto ein. <strong>Nacheinander</strong>, nicht gleichzeitig mit Kollegen.</li>
-<li><strong>Geteilte Postfächer</strong> sind damit automatisch dabei, sie brauchen keinen weiteren Login.</li>
-<li><strong>Assistenten-Postfach:</strong> Jeder Mitarbeiter, der es nutzt, sagt einmal „Melde mich beim Assistenten-Postfach an&quot; und gibt die Zugangsdaten <strong>dieses</strong> Postfachs ein.</li>
-<li><strong>SharePoint:</strong> Jeder Mitarbeiter sagt einmal „Melde mich bei SharePoint an&quot; und loggt sich <span class="ph" data-ph="LOGIN_ORT">im Browser der VM (Bot Screen bzw. VM-Desktop)</span> mit seinem Firmen-Konto ein, ebenfalls nacheinander.</li>
-</ul>
-</details>
-<details class="meta"><summary>Zugang jederzeit entziehbar</summary>
-<ul>
-<li><strong>Ganz abschalten:</strong> In Entra die App <code>Mitarbyte KI-OS M365</code> löschen oder nur ihr Secret. Outlook und SharePoint sind dann sofort für alle getrennt, der Zugang zur VM (Teil 3) bleibt.</li>
-<li><strong>Einzelne Site:</strong> Befehl aus „Werte übergeben&quot; noch einmal ausführen und die Site weglassen. Was ein Mitarbeiter in SharePoint selbst nicht darf, darf die KI ohnehin nicht.</li>
-<li><strong>Einzelner Mitarbeiter:</strong> in Entra seine Sitzungen widerrufen, Delegierung im Exchange Admin Center entfernen bzw. kurze Nachricht an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>.</li>
-</ul>
-</details>
-<details class="meta"><summary>TL;DR</summary>
-<ol>
-<li>Tabelle: welche Sites (nur lesen?), welche geteilten Postfächer je Mitarbeiter, optional ein Assistenten-Postfach.</li>
-<li>Entra → neue App <code>Mitarbyte KI-OS M365</code>, Single tenant, Redirect-URI <strong>Web</strong> <code>http://localhost:3333/auth/callback</code>. <code>TENANT_ID</code>, <code>CLIENT_ID</code> notieren, Secret (24 Monate) erzeugen.</li>
-<li>Outlook: 12 <strong>delegierte</strong> Graph-Berechtigungen + Admin-Zustimmung. SharePoint: <strong>delegiert</strong> <code>Sites.Read.All</code> (oder <code>Sites.ReadWrite.All</code>) + Admin-Zustimmung, zweite Redirect-URI <code>http://localhost:3334/auth/callback</code>.</li>
-<li>Geteilte Postfächer: Vollzugriff + Senden als für die Mitarbeiter.</li>
-<li>Werte auf der VM hinterlegen: <code>bash /root/mitarbyte.sh m365</code>, danach <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> Bescheid geben. Jeder Mitarbeiter meldet sich in Teil 5 einmal bei Outlook und SharePoint an.</li>
-</ol>
-</details>
+<p>Neue Site oder neues Secret? Führ den Befehl einfach noch einmal aus.</p>
 </div>
 </section>
 <section class="block" id="block-tool-casavi" data-block="tool-casavi" hidden>
@@ -1052,46 +956,33 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <section class="block" id="block-40-arbeitsplatz-hermes" data-block="40-arbeitsplatz-hermes" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 2 — Hermes-Desktop-App installieren</h2>
-<p>Mit der Hermes-Desktop-App arbeitest du später mit dem Agenten auf deiner VM. Du brauchst sie in jedem Fall: Nur dort übernimmst du seinen Bildschirm, wenn du dich bei einem Tool anmelden musst. Installier sie jetzt schon auf deinem eigenen Gerät. Verbunden wird sie erst in Teil 5, wenn deine VM steht. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
-<div class="video" data-mp4="teil-2-hermes-desktop-app" data-label="Teil 2 — Hermes-Desktop-App installieren"></div>
-<details class="meta"><summary>Was vorab geklärt sein muss</summary>
-<ul>
-<li><strong>Installationsrechte</strong> auf deinem Gerät. Falls euer IT-Dienstleister die Geräte verwaltet, hol ihn vorab dazu.</li>
-<li>Ein eigenes Konto brauchst du für die App nicht. Der Agent und das Modell laufen auf der VM.</li>
-</ul>
-</details>
+<p>Mit der Hermes-App arbeitest du später mit deinem KI-Assistenten. Installier sie jetzt schon auf deinem Gerät, das dauert etwa 5 Minuten. Verbinden kannst du sie, sobald eure VM steht.</p>
+<div class="video" data-mp4="teil-2-hermes-desktop-app" data-label="Hermes-Desktop-App installieren"></div>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren">
-<h3 class="step" id="40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren">Schritt 1 — App herunterladen und installieren</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--app-installieren" data-when="os=mac">
+<h3 class="step" id="40-arbeitsplatz-hermes--app-installieren">App installieren</h3>
 <ol>
-<li><strong>Mac:</strong> Lade die Mac-Version von <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a>, öffne die Datei und zieh die App in den Programme-Ordner.</li>
-<li><strong>Windows:</strong> Installiere „Hermes Agent“ aus dem Microsoft Store: <a href="https://apps.microsoft.com/detail/9PMXK8CZC7KR" target="_blank" rel="noopener">apps.microsoft.com/detail/9PMXK8CZC7KR</a> öffnen oder im Store nach „Hermes Agent“ suchen, dann „Herunterladen“. Der Download ist groß und kann je nach Leitung etwas dauern. Updates kommen danach von selbst über den Store.</li>
-<li><strong>Windows ohne Microsoft Store</strong> (Windows 10, vom IT-Dienstleister gesperrter Store): Lade auf <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a> die Datei <code>Hermes-Setup.exe</code> herunter und starte sie. Die Installation richtet die App selbst ein und braucht ein paar Minuten; danach startet die App.</li>
-<li><strong>Terminalserver:</strong> Hier richtet euer IT-Dienstleister die App ein, die Anleitung dafür bekommt er von uns.</li>
+<li>Lade die Mac-Version von <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a>.</li>
+<li>Öffne die Datei und zieh die App in den Programme-Ordner.</li>
+<li>Starte die App einmal. Richte noch nichts ein.</li>
 </ol>
+<p>Lässt sich die App nicht öffnen („nicht verifiziert&quot;)? Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</p>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--schritt-2-app-einmal-starten">
-<h3 class="step" id="40-arbeitsplatz-hermes--schritt-2-app-einmal-starten">Schritt 2 — App einmal starten</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--app-installieren-2" data-when="os=win">
+<h3 class="step" id="40-arbeitsplatz-hermes--app-installieren-2">App installieren</h3>
 <ol>
-<li>Starte die Hermes-App einmal, damit du weißt, dass sie läuft.</li>
-<li>Richte noch nichts ein und starte keinen lokalen Agenten. Die Verbindung zu deiner VM kommt in Teil 5.</li>
+<li>Öffne <a href="https://apps.microsoft.com/detail/9PMXK8CZC7KR" target="_blank" rel="noopener">Hermes Agent im Microsoft Store</a> → <strong>„Herunterladen&quot;</strong>. Der Download ist groß und kann etwas dauern.</li>
+<li>Starte die App einmal. Richte noch nichts ein.</li>
 </ol>
-<details class="meta"><summary>Falls etwas nicht funktioniert</summary>
+<p>Kein Microsoft Store auf deinem Rechner? Lade auf <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a> die Datei <code>Hermes-Setup.exe</code> und starte sie.</p>
+<details class="meta"><summary>Wenn etwas nicht klappt</summary>
 <ul>
-<li><strong>Mac: Die App lässt sich nicht öffnen („nicht verifiziert&quot;):</strong> Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</li>
-<li><strong>Windows: Hermes ist schon installiert, aber nicht aus dem Store:</strong> Erst die alte App unter Einstellungen → Apps → Installierte Apps deinstallieren, dann aus dem Store installieren. Sonst steht die App zweimal da.</li>
-<li><strong>Windows: Der Store lässt sich nicht öffnen oder blockiert die Installation:</strong> Dann nimm den Weg ohne Store (<code>Hermes-Setup.exe</code>, Schritt 1 Punkt 3).</li>
-<li><strong>Windows (<code>Hermes-Setup.exe</code>): SmartScreen warnt:</strong> „Weitere Informationen&quot; → „Trotzdem ausführen&quot;.</li>
-<li><strong>Windows (<code>Hermes-Setup.exe</code>): „Install didn&#x27;t finish … failed (exit 1)&quot;:</strong> Meist ist ein Download abgebrochen. <code>Hermes-Setup.exe</code> einfach noch einmal starten.</li>
-<li><strong>Windows (<code>Hermes-Setup.exe</code>): „dependency install failed&quot; oder die App wird kurz nach dem Start beendet</strong> (Virenschutz meldet „Hermes.exe&quot;): Gib uns Bescheid, dann klären wir die Einrichtung mit eurem IT-Dienstleister.</li>
-<li><strong>Die Installation verlangt Adminrechte, die du nicht hast:</strong> Hol euren IT-Dienstleister dazu.</li>
-</ul>
-<p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
-</details>
-<details class="meta"><summary>Checkliste</summary>
-<ul>
-<li>Hermes-Desktop-App installiert</li>
-<li>App startet</li>
+<li><strong>Keine Installationsrechte:</strong> Hol euren IT-Dienstleister dazu.</li>
+<li><strong>Windows: Hermes ist schon installiert, aber nicht aus dem Store:</strong> Erst unter Einstellungen → Apps deinstallieren, dann aus dem Store installieren.</li>
+<li><strong>Windows: SmartScreen warnt bei <code>Hermes-Setup.exe</code>:</strong> „Weitere Informationen&quot; → „Trotzdem ausführen&quot;.</li>
+<li><strong>Windows: „Install didn&#x27;t finish … failed (exit 1)&quot;:</strong> <code>Hermes-Setup.exe</code> noch einmal starten.</li>
+<li><strong>Windows: „dependency install failed&quot; oder der Virenschutz meldet „Hermes.exe&quot;:</strong> Gib <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> Bescheid.</li>
+<li><strong>Terminalserver:</strong> Hier richtet euer IT-Dienstleister die App ein. Die Anleitung dafür bekommt er von uns.</li>
 </ul>
 </details>
 </div>
@@ -1100,7 +991,7 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 2 — Claude auf dem Mac einrichten</h2>
 <p>Diese Schritte richtest du auf deinem eigenen Mac ein. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
-<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Teil 2 — Arbeitsplatz einrichten"></div>
+<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Arbeitsplatz einrichten"></div>
 <details class="meta"><summary>Was vorab geklärt sein muss</summary>
 <p>Diese Punkte werden einmal zentral geklärt, nicht von jedem einzeln:</p>
 <ul>
@@ -1109,24 +1000,24 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 </ul>
 </details>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-1-claude-desktop-app-installieren">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-1-claude-desktop-app-installieren">Schritt 1 — Claude-Desktop-App installieren</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--claude-desktop-app-installieren">
+<h3 class="step" id="40-arbeitsplatz-mac--claude-desktop-app-installieren">Claude-Desktop-App installieren</h3>
 <ol>
 <li>Öffne <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a></li>
 <li>Lade die macOS-Version herunter, öffne die Datei und zieh Claude in den Programme-Ordner.</li>
 </ol>
 <p>Die App selbst ist kostenlos. Die Code-Funktion wird über deinen Team-Seat freigeschaltet.</p>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-2-anmelden">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-2-anmelden">Schritt 2 — Anmelden</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--anmelden">
+<h3 class="step" id="40-arbeitsplatz-mac--anmelden">Anmelden</h3>
 <ol>
 <li>Starte die Claude-App.</li>
 <li>Melde dich mit dem <strong>Team-Account</strong> an, dem dein Seat zugewiesen wurde. Falls du eine Einladungs-E-Mail bekommen hast, nutz den darin enthaltenen Zugang.</li>
 </ol>
-<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein — das ist eine Organisationseinstellung; im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
+<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein. Das ist eine Organisationseinstellung, im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-3-code-funktion-einrichten">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-3-code-funktion-einrichten">Schritt 3 — Code-Funktion einrichten</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--code-funktion-einrichten">
+<h3 class="step" id="40-arbeitsplatz-mac--code-funktion-einrichten">Code-Funktion einrichten</h3>
 <ol>
 <li>Klick oben in der App auf den Tab <strong>Code</strong>.</li>
 <li>Wähle <strong>Local</strong>, um mit Dateien auf deinem eigenen Rechner zu arbeiten.</li>
@@ -1135,8 +1026,8 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <blockquote><p>Falls die App meldet, dass die <strong>Git-Kommandozeilen-Tools</strong> fehlen: einfach den angebotenen Dialog „Installieren&quot; bestätigen (macOS bringt sie über die Xcode Command Line Tools mit) und die App danach neu starten.</p></blockquote>
 <p>Der Code-Tab ist eine grafische Oberfläche, du brauchst kein Terminal.</p>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--schritt-4-funktionstest">
-<h3 class="step" id="40-arbeitsplatz-mac--schritt-4-funktionstest">Schritt 4 — Funktionstest</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-mac--funktionstest">
+<h3 class="step" id="40-arbeitsplatz-mac--funktionstest">Funktionstest</h3>
 <p>Stell im ausgewählten Ordner eine einfache Aufgabe, zum Beispiel: „Lies die Dateien in diesem Ordner und fasse sie kurz zusammen.&quot;</p>
 <blockquote><p>Wenn Claude antwortet, ist dein Setup einsatzbereit. Damit ist die Einrichtung abgeschlossen.</p></blockquote>
 <details class="meta"><summary>Falls etwas nicht funktioniert</summary>
@@ -1159,7 +1050,7 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 2 — Claude auf Windows einrichten</h2>
 <p>Diese Schritte richtest du auf deinem eigenen Windows-Rechner ein. Wenn etwas hakt, notier es und bring es mit in die erste Session.</p>
-<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Teil 2 — Arbeitsplatz einrichten"></div>
+<div class="video" data-mp4="teil-2-arbeitsplatz-einrichten" data-label="Arbeitsplatz einrichten"></div>
 <details class="meta"><summary>Was vorab geklärt sein muss</summary>
 <p>Diese Punkte werden einmal zentral geklärt, nicht von jedem einzeln:</p>
 <ul>
@@ -1168,15 +1059,15 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 </ul>
 </details>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-1-voraussetzungen-pruefen">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-1-voraussetzungen-pruefen">Schritt 1 — Voraussetzungen prüfen</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--voraussetzungen-pruefen">
+<h3 class="step" id="40-arbeitsplatz-win--voraussetzungen-pruefen">Voraussetzungen prüfen</h3>
 <ul>
 <li>Windows 10 oder 11, 64-bit.</li>
-<li><strong>Git for Windows</strong> installieren. Lade es hier herunter und installiere es mit den Standardeinstellungen: <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com/download/win</a> — Git wird benötigt, weil die Code-Funktion von Claude darauf aufsetzt.</li>
+<li><strong>Git for Windows</strong> installieren. Lade es hier herunter und installiere es mit den Standardeinstellungen: <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com/download/win</a>. Die Code-Funktion von Claude braucht Git.</li>
 </ul>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-2-claude-desktop-app-installieren">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-2-claude-desktop-app-installieren">Schritt 2 — Claude-Desktop-App installieren</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--claude-desktop-app-installieren">
+<h3 class="step" id="40-arbeitsplatz-win--claude-desktop-app-installieren">Claude-Desktop-App installieren</h3>
 <ol>
 <li>Öffne <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a></li>
 <li>Lade die Version für Windows herunter (passend zu deinem System, x64 oder ARM64).</li>
@@ -1184,16 +1075,16 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 </ol>
 <p>Die App selbst ist kostenlos. Die Code-Funktion wird über deinen Team-Seat freigeschaltet.</p>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-3-anmelden">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-3-anmelden">Schritt 3 — Anmelden</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--anmelden">
+<h3 class="step" id="40-arbeitsplatz-win--anmelden">Anmelden</h3>
 <ol>
 <li>Starte die Claude-Desktop-App.</li>
 <li>Melde dich mit dem <strong>Team-Account</strong> an, dem dein Seat zugewiesen wurde. Falls du eine Einladungs-E-Mail bekommen hast, nutz den darin enthaltenen Zugang.</li>
 </ol>
-<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein — das ist eine Organisationseinstellung; im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
+<blockquote><p>Remote Control muss für euren Team-Account freigeschaltet sein. Das ist eine Organisationseinstellung, im Zweifel <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> fragen.</p></blockquote>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-4-code-funktion-einrichten">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-4-code-funktion-einrichten">Schritt 4 — Code-Funktion einrichten</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--code-funktion-einrichten">
+<h3 class="step" id="40-arbeitsplatz-win--code-funktion-einrichten">Code-Funktion einrichten</h3>
 <ol>
 <li>Klick oben in der App auf den Tab <strong>Code</strong>.</li>
 <li>Wähle <strong>Local</strong>, um mit Dateien auf deinem eigenen Rechner zu arbeiten.</li>
@@ -1201,14 +1092,14 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 </ol>
 <p>Der Code-Tab ist eine grafische Oberfläche, du brauchst kein Terminal.</p>
 </div>
-<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--schritt-5-funktionstest">
-<h3 class="step" id="40-arbeitsplatz-win--schritt-5-funktionstest">Schritt 5 — Funktionstest</h3>
+<div class="slide" data-slide="step" data-step="40-arbeitsplatz-win--funktionstest">
+<h3 class="step" id="40-arbeitsplatz-win--funktionstest">Funktionstest</h3>
 <p>Stell im ausgewählten Ordner eine einfache Aufgabe, zum Beispiel: „Lies die Dateien in diesem Ordner und fasse sie kurz zusammen.&quot;</p>
 <blockquote><p>Wenn Claude antwortet, ist dein Setup einsatzbereit. Damit ist die Einrichtung abgeschlossen.</p></blockquote>
 <details class="meta"><summary>Falls etwas nicht funktioniert</summary>
 <ul>
 <li><strong>Der Code-Tab fehlt oder ist ausgegraut:</strong> Dein Seat ist vermutlich noch nicht korrekt zugewiesen. Melde dich bei der Person, die euren Team-Account verwaltet.</li>
-<li><strong>Die App meldet, dass Git fehlt:</strong> Git for Windows nachinstallieren (Schritt 1), danach die App schließen und neu starten.</li>
+<li><strong>Die App meldet, dass Git fehlt:</strong> Git for Windows nachinstallieren (oben), danach die App schließen und neu starten.</li>
 <li><strong>Die Installation lässt sich nicht ausführen:</strong> Wahrscheinlich fehlen Administratorrechte. Hol die Person mit Adminrechten oder euren IT-Dienstleister dazu.</li>
 </ul>
 <p>Wenn dein Problem hier nicht aufgeführt ist, notier kurz, was passiert, und bring es mit in die erste Session.</p>
@@ -1226,103 +1117,99 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <section class="block" id="block-50-verbinden-gateway" data-block="50-verbinden-gateway" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 5 — Mit deiner VM verbinden</h2>
-<p>Diesen Teil arbeitet jeder Mitarbeiter selbst durch, in seinem Tempo. Du brauchst dafür die persönliche Nachricht von <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> mit deinen Links, allen voran dem zur <strong>Oberfläche</strong> deiner VM (<span class="ph" data-ph="OBERFLAECHE">Cockpit bzw. Agent-Dashboard</span>). Zum Schluss meldest du dich einmal bei den Firmen-Tools an, mit denen die KI arbeiten soll. Rechne mit etwa 10 Minuten.</p>
-<div class="video" data-mp4="teil-5-verbinden-claude" data-label="Teil 5 — Mit deiner VM verbinden (Claude)" data-when="paket=claude"></div>
-<div class="video" data-mp4="teil-5-verbinden-hermes" data-label="Teil 5 — Mit deiner VM verbinden (Hermes)" data-when="paket=hermes"></div>
+<p>Jetzt verbindest du dich mit eurer VM. Du brauchst dafür die persönliche Nachricht von <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> mit deinen Links. Rechne mit etwa 10 Minuten.</p>
+<div class="video" data-mp4="teil-5-verbinden-claude" data-label="Mit deiner VM verbinden (Claude)" data-when="paket=claude"></div>
+<div class="video" data-mp4="teil-5-verbinden-hermes" data-label="Mit deiner VM verbinden (Hermes)" data-when="paket=hermes"></div>
 </div>
 <div class="slide" data-slide="gate" data-gate="ready">
-<h3 class="gate">Deine VM wird gerade eingerichtet</h3>
-<p>Teil 5 ist noch gesperrt. Mitarbyte richtet die VM von <span class="ph" data-ph="FIRMA">euer Unternehmen</span> gerade ein: Betriebssystem, KI-OS-Plattform und einen Arbeitsbereich für jeden Mitarbeiter.</p>
-<p>Ist das fertig, meldet sich <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> bei dir mit deiner persönlichen Nachricht und den Zugangsdaten.</p>
-<p><strong>Diese Seite schaltet Teil 5 dann von selbst frei.</strong> Du bekommst keinen neuen Link, sondern öffnest diesen hier einfach später nochmal.</p>
-<p>Bis dahin kannst du <a class="jump" data-teil="2" href="#">Teil 2 (dein Arbeitsplatz)</a> schon erledigen.</p>
+<h3 class="gate">Eure VM wird gerade eingerichtet</h3>
+<p>Mitarbyte richtet die VM von <span class="ph" data-ph="FIRMA">euer Unternehmen</span> gerade ein. Sobald sie fertig ist, schickt dir <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> deine Zugangsdaten.</p>
+<p>Öffne dann einfach diese Seite wieder, sie geht von selbst hier weiter.</p>
+<p>Bis dahin kannst du schon <a class="jump" data-teil="2" href="#">die App auf deinem Rechner installieren</a>.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--mit-dem-firmen-konto-anmelden">
 <h3 class="step" id="50-verbinden-gateway--mit-dem-firmen-konto-anmelden">Mit dem Firmen-Konto anmelden</h3>
 <ol>
 <li>Öffne den Link zur <strong>Oberfläche</strong> (<span class="ph" data-ph="OBERFLAECHE">Cockpit bzw. Agent-Dashboard</span>) aus deiner Nachricht.</li>
-<li>Klick auf <strong>„Mit Microsoft anmelden&quot;</strong> bzw. <strong>„Mit Google anmelden&quot;</strong> und melde dich mit deinem normalen Firmen-Konto an, inklusive eurer Zwei-Faktor-Anmeldung, falls eingerichtet.</li>
-<li>Erscheint die Oberfläche, ist dein Zugang aktiv: Dein User ist auf der VM angelegt und freigeschaltet.</li>
+<li>Klick auf <strong>„Mit Microsoft anmelden&quot;</strong> bzw. <strong>„Mit Google anmelden&quot;</strong> und melde dich mit deinem Firmen-Konto an.</li>
+<li>Siehst du die Oberfläche, funktioniert dein Zugang.</li>
 </ol>
-<p>Ein Login gilt für alle Links, ein weiteres Passwort gibt es nicht.</p>
-<blockquote><p>Siehst du stattdessen eine Fehlerseite (403)? Dann ist dein Konto noch nicht freigeschaltet, oder du hast dich mit einer anderen Adresse angemeldet als der, die <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> kennt. Kurz melden, das ist in einer Minute korrigiert.</p></blockquote>
+<p>Siehst du eine Fehlerseite (403)? Dann bist du noch nicht freigeschaltet oder mit einer anderen Adresse angemeldet. Gib <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> kurz Bescheid.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--im-vm-desktop-anmelden" data-when="paket=claude">
 <h3 class="step" id="50-verbinden-gateway--im-vm-desktop-anmelden">Im VM-Desktop anmelden</h3>
 <ol>
-<li>Öffne den Link zum <strong>VM-Desktop</strong> aus deiner Nachricht. Du siehst den Bildschirm deiner VM im Browser, ohne weiteres Passwort.</li>
-<li>Dort wartet ein <strong>Login-Terminal</strong> mit einem Link und einem Code. Öffne den Link (gern in einem neuen Tab auf deinem Gerät), melde dich mit deinem Claude-Konto an, kopier den Code und füg ihn im Terminal ein.</li>
-<li>Danach hält sich die Anmeldung von selbst aufrecht. Läuft sie irgendwann ab, erscheint dasselbe Terminal wieder, und du machst dasselbe nochmal.</li>
+<li>Öffne den Link zum <strong>VM-Desktop</strong> aus deiner Nachricht.</li>
+<li>Dort wartet ein <strong>Login-Terminal</strong> mit Link und Code. Öffne den Link, melde dich mit deinem Claude-Konto an und füg den Code im Terminal ein.</li>
+<li>Läuft die Anmeldung irgendwann ab, erscheint das Terminal wieder. Dann machst du dasselbe noch einmal.</li>
 </ol>
 </div>
-<div class="slide" data-slide="step" data-step="50-verbinden-gateway--hermes-desktop-app-verbinden" data-when="paket=hermes">
-<h3 class="step" id="50-verbinden-gateway--hermes-desktop-app-verbinden">Hermes-Desktop-App verbinden</h3>
-<p>Die App aus Teil 2 verbindet sich direkt mit dem Dashboard auf der VM. Dafür brauchst du nichts auf deinem Gerät einzurichten: keinen Schlüssel, keinen Tunnel, kein Passwort zum Aufbewahren — nur den Dashboard-Link aus deiner Nachricht.</p>
+<div class="slide" data-slide="step" data-step="50-verbinden-gateway--hermes-app-verbinden" data-when="paket=hermes">
+<h3 class="step" id="50-verbinden-gateway--hermes-app-verbinden">Hermes-App verbinden</h3>
+<p>Du brauchst nur den Dashboard-Link aus deiner Nachricht: keinen Schlüssel, keinen Tunnel, kein Passwort.</p>
 <ol>
-<li>Öffne die Hermes-App, geh auf <strong>Settings → Gateways</strong>, wähl <strong>„Remote gateway&quot;</strong> und trag als URL deinen Dashboard-Link aus der Nachricht ein.</li>
-<li>Melde dich an: die App öffnet dafür deinen Browser mit dem gewohnten <strong>Firmen-Login</strong>. Nach der Anmeldung springt sie von selbst zurück, und du bist verbunden — dieselbe Anmeldung wie im Browser, es gibt keinen zusätzlichen Zugangscode.</li>
-<li>Läuft deine Anmeldung irgendwann ab, meldest du dich in der App einfach neu an. Soll ein Zugang enden, wird er dort entzogen, wo auch deine anderen Firmen-Zugänge liegen.</li>
-<li>Im Dashboard findest du unter <strong>KI-OS → Anmeldungen</strong> den Stand deiner Datenquellen; <strong>„Anmelden&quot;</strong> öffnet den Login im Bot Screen, den du in der App übernimmst. Dein <strong>Cockpit</strong> ist die Startseite deiner Apps-Adresse (der Link unter <strong>KI-OS → Cockpit</strong>): dort stehen deine Artefakte — Dashboards und kleine Web-Apps unter festen Links —, deine Skills und deine Automatisierungen je Arbeitsplatz. Leg es dir als Lesezeichen an.</li>
+<li>Öffne die Hermes-App → <strong>Settings → Gateways → „Remote gateway&quot;</strong>.</li>
+<li>Trag als URL deinen <strong>Dashboard-Link</strong> aus der Nachricht ein.</li>
+<li>Die App öffnet deinen Browser mit dem Firmen-Login. Nach der Anmeldung springt sie zurück, du bist verbunden.</li>
 </ol>
+<p>Läuft die Anmeldung irgendwann ab, meldest du dich in der App neu an.</p>
 </div>
-<div class="slide" data-slide="step" data-step="50-verbinden-gateway--lesezeichen-setzen-und-erste-aufgabe" data-when="paket=claude">
-<h3 class="step" id="50-verbinden-gateway--lesezeichen-setzen-und-erste-aufgabe">Lesezeichen setzen und erste Aufgabe</h3>
+<div class="slide" data-slide="step" data-step="50-verbinden-gateway--erste-aufgabe-stellen" data-when="paket=hermes">
+<h3 class="step" id="50-verbinden-gateway--erste-aufgabe-stellen">Erste Aufgabe stellen</h3>
 <ol>
-<li>Leg Cockpit- und VM-Desktop-Link als Lesezeichen an, dazu <code>claude.ai/code</code>. Dort erscheint dein Workspace nach dem Login.</li>
-<li>Stell eine kleine Testaufgabe, zum Beispiel: „Fasse mir die Dateien im Ordner Firmenwissen kurz zusammen.&quot; Antwortet die KI, ist dein Arbeitsplatz einsatzbereit.</li>
+<li>Leg den Dashboard-Link als Lesezeichen an, dazu dein Cockpit (Link unter <strong>KI-OS → Cockpit</strong>).</li>
+<li>Schreib in der Hermes-App: „Fasse mir die Dateien im Ordner Firmenwissen kurz zusammen.&quot;</li>
 </ol>
+<p>Antwortet die KI, ist dein Arbeitsplatz bereit. Welche Datenquellen angemeldet sind, siehst du im Dashboard unter <strong>KI-OS → Anmeldungen</strong>.</p>
 </div>
-<div class="slide" data-slide="step" data-step="50-verbinden-gateway--lesezeichen-und-erste-aufgabe" data-when="paket=hermes">
-<h3 class="step" id="50-verbinden-gateway--lesezeichen-und-erste-aufgabe">Lesezeichen und erste Aufgabe</h3>
+<div class="slide" data-slide="step" data-step="50-verbinden-gateway--erste-aufgabe-stellen-2" data-when="paket=claude">
+<h3 class="step" id="50-verbinden-gateway--erste-aufgabe-stellen-2">Erste Aufgabe stellen</h3>
 <ol>
-<li>Leg den Dashboard-Link aus deiner Nachricht als Lesezeichen an.</li>
-<li>Schreib in der <strong>Hermes-Desktop-App</strong> eine kleine Testaufgabe in den Chat, zum Beispiel: „Fasse mir die Dateien im Ordner Firmenwissen kurz zusammen.&quot; Antwortet die KI, ist dein Arbeitsplatz einsatzbereit.</li>
+<li>Leg Cockpit- und VM-Desktop-Link als Lesezeichen an, dazu <code>claude.ai/code</code>.</li>
+<li>Stell eine kleine Aufgabe: „Fasse mir die Dateien im Ordner Firmenwissen kurz zusammen.&quot;</li>
 </ol>
+<p>Antwortet die KI, ist dein Arbeitsplatz bereit.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--firmen-tools-im-bot-screen-anmelden" data-when="paket=hermes">
 <h3 class="step" id="50-verbinden-gateway--firmen-tools-im-bot-screen-anmelden">Firmen-Tools im Bot Screen anmelden</h3>
-<p>Der Agent hat auf der VM einen eigenen Browser, den <strong>Bot Screen</strong>. Dort meldest du dich einmalig bei den Firmen-Tools an, mit denen die KI für dich arbeiten soll: Outlook, SharePoint, CRM, was ihr eben nutzt.</p>
+<p>Die KI hat auf der VM einen eigenen Browser, den <strong>Bot Screen</strong>. Dort meldest du dich einmal bei den Tools an, mit denen sie für dich arbeiten soll, zum Beispiel eurem CRM.</p>
 <ol>
-<li>Öffne in der Hermes-Desktop-App den <strong>Screen</strong> und klick auf <strong>„Übernehmen“</strong>. Jetzt steuerst du den Browser, der Agent wartet so lange.</li>
-<li>Öffne das Tool und melde dich an, inklusive Zwei-Faktor-Anmeldung. Melde dich <strong>immer im Bot Screen</strong> an, nie auf deinem eigenen Gerät: Nur die Anmeldungen dort kann der Agent später selbst nutzen, deine lokalen Logins sieht er nicht.</li>
-<li>Klick auf <strong>„Zurückgeben“</strong>. Der Agent arbeitet mit deinem Login weiter, die Sitzungen bleiben auf der VM erhalten.</li>
+<li>Öffne in der Hermes-App den <strong>Screen</strong> → <strong>„Übernehmen“</strong>.</li>
+<li>Öffne das Tool und melde dich an.</li>
+<li><strong>„Zurückgeben“</strong>. Die KI arbeitet jetzt mit deinem Login.</li>
 </ol>
-<p>Bittet dich der Agent später um eine Anmeldung, läuft es genauso: Screen → <strong>„Übernehmen“</strong>, anmelden, <strong>„Zurückgeben“</strong>. <strong>Keine privaten Logins</strong> in diesem Browser, also kein Online-Banking und keine private Mail: Die KI hat Zugriff auf alles, was dort angemeldet ist.</p>
+<p>Melde dich nur im Bot Screen an, nicht auf deinem eigenen Gerät. Und keine privaten Logins dort, also kein Online-Banking und keine private Mail.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--firmen-tools-im-vm-browser-anmelden" data-when="paket=claude">
 <h3 class="step" id="50-verbinden-gateway--firmen-tools-im-vm-browser-anmelden">Firmen-Tools im VM-Browser anmelden</h3>
-<p>Im VM-Desktop läuft ein eigener Browser. Dort meldest du dich einmalig bei den Firmen-Tools an, mit denen die KI für dich arbeiten soll: Outlook, SharePoint, CRM, was ihr eben nutzt. <span class="ph" data-ph="ZWEITER_BROWSER">Arbeitest du auch mit Hermes, meldest du dich hier ein zweites Mal an: Jeder Agent hat seinen eigenen Browser.</span></p>
+<p>Im VM-Desktop läuft ein eigener Browser. Dort meldest du dich einmal bei den Tools an, mit denen die KI für dich arbeiten soll. <span class="ph" data-ph="ZWEITER_BROWSER">Arbeitest du auch mit Hermes, meldest du dich hier ein zweites Mal an: Jeder Agent hat seinen eigenen Browser.</span></p>
 <ol>
-<li>Öffne den Link zum <strong>VM-Desktop</strong>, falls er nicht mehr offen ist.</li>
-<li>Melde dich <strong>immer im VM-Browser</strong> an, nie auf deinem eigenen Gerät. Nur die Anmeldungen dort kann die VM später selbst nutzen, deine lokalen Logins sieht sie nicht.</li>
-<li>Die Sitzungen bleiben auf der VM erhalten. Du musst das nicht wiederholen.</li>
+<li>Öffne den Link zum <strong>VM-Desktop</strong>.</li>
+<li>Melde dich dort bei jedem Tool an, nicht auf deinem eigenen Gerät.</li>
 </ol>
-<p><strong>Keine privaten Logins</strong> in diesem Browser, also kein Online-Banking und keine private Mail: Die KI hat Zugriff auf alles, was dort angemeldet ist.</p>
+<p>Keine privaten Logins in diesem Browser, also kein Online-Banking und keine private Mail.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--outlook-fuer-die-ki-freischalten" data-when="tool=outlook">
 <h3 class="step" id="50-verbinden-gateway--outlook-fuer-die-ki-freischalten">Outlook für die KI freischalten</h3>
-<p>Damit die KI mit deinen Mails und Terminen arbeiten kann, meldest du dich einmal bei Outlook an. Das ist ein eigener Login für die KI, zusätzlich zu denen aus dem Schritt davor. <strong>Voraussetzung:</strong> Euer Microsoft-365-Admin hat Teil 4 (Outlook &amp; SharePoint anbinden) erledigt. Falls nicht, kurz bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> nachfragen und diesen Schritt mit „Später erledigen“ überspringen.</p>
 <ol>
 <li>Sag deinem Assistenten: <strong>„Melde mich bei Outlook an&quot;</strong>.</li>
-<li>Die Microsoft-Anmeldung öffnet sich <span class="ph" data-ph="LOGIN_ORT">im Browser der VM (Bot Screen bzw. VM-Desktop)</span>. Melde dich mit deinem <strong>Firmen-Konto</strong> an, inklusive Zwei-Faktor-Anmeldung, und bestätige den Zugriff.</li>
-<li>Fertig. Die geteilten Postfächer, auf die du Zugriff hast, sind damit automatisch dabei.</li>
+<li>Die Microsoft-Anmeldung öffnet sich <span class="ph" data-ph="LOGIN_ORT">im Browser der VM (Bot Screen bzw. VM-Desktop)</span>. Melde dich mit deinem Firmen-Konto an und bestätige.</li>
 </ol>
-<p>Bitte <strong>nacheinander</strong>, nicht gleichzeitig mit Kollegen: Die Anmeldung läuft auf der VM über einen gemeinsamen Anschluss. Ist gerade jemand anderes dran, sagt dir der Assistent das, versuch es dann ein paar Minuten später.</p>
-<blockquote><p>Nutzt ihr ein <strong>Assistenten-Postfach</strong> und du bist dafür eingetragen? Dann zusätzlich einmal: <strong>„Melde mich beim Assistenten-Postfach an&quot;</strong> und dort genauso die Zugangsdaten <strong>dieses</strong> Postfachs eingeben, nicht deine eigenen.</p></blockquote>
+<p>Geteilte Postfächer, auf die du Zugriff hast, sind damit dabei. Bitte nacheinander mit den Kollegen, nicht gleichzeitig.</p>
+<p>Nutzt ihr ein <strong>Assistenten-Postfach</strong>? Dann zusätzlich: <strong>„Melde mich beim Assistenten-Postfach an&quot;</strong> und die Zugangsdaten <strong>dieses</strong> Postfachs eingeben.</p>
+<p>Sagt der Assistent, Outlook sei noch nicht angebunden, überspring den Schritt mit „Später erledigen&quot; und frag <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--sharepoint-fuer-die-ki-freischalten" data-when="tool=sharepoint">
 <h3 class="step" id="50-verbinden-gateway--sharepoint-fuer-die-ki-freischalten">SharePoint für die KI freischalten</h3>
-<p>Genauso einmal für SharePoint. Die KI sieht dort danach nur, was du selbst sehen darfst, und nur auf den Sites, die euer Admin in Teil 4 genannt hat. <strong>Voraussetzung</strong> wie bei Outlook: Teil 4 ist erledigt.</p>
 <ol>
 <li>Sag deinem Assistenten: <strong>„Melde mich bei SharePoint an&quot;</strong>.</li>
-<li>Die Microsoft-Anmeldung öffnet sich <span class="ph" data-ph="LOGIN_ORT">im Browser der VM (Bot Screen bzw. VM-Desktop)</span>. Melde dich mit deinem <strong>Firmen-Konto</strong> an und bestätige.</li>
-<li>Fertig. Auch hier bitte <strong>nacheinander</strong> mit den Kollegen.</li>
+<li>Die Microsoft-Anmeldung öffnet sich <span class="ph" data-ph="LOGIN_ORT">im Browser der VM (Bot Screen bzw. VM-Desktop)</span>. Melde dich mit deinem Firmen-Konto an und bestätige.</li>
 </ol>
+<p>Auch hier bitte nacheinander mit den Kollegen.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--skill-installieren" data-when="paket=claude">
 <h3 class="step optional" id="50-verbinden-gateway--skill-installieren">Skill installieren</h3>
-<p>Der Pflichtteil ist damit erledigt. Die folgenden Schritte sind optional und richten sich an alle, die zusätzlich mit der Claude-Desktop-App direkt auf der VM arbeiten wollen.</p>
-<p>Der Assistent <code>/user-onboarding</code> richtet die Verbindung von deinem Gerät zur VM ein. Einmal installieren, eine Zeile im Terminal:</p>
+<p>Nur wenn du zusätzlich mit der Claude-Desktop-App direkt auf der VM arbeiten willst. Eine Zeile im Terminal:</p>
 <p><strong>macOS / Linux</strong> (Terminal):</p>
 <div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/install.sh | bash</code></pre></div>
 <p><strong>Windows</strong> (PowerShell):</p>
@@ -1331,62 +1218,57 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--user-onboarding-starten" data-when="paket=claude">
 <h3 class="step optional" id="50-verbinden-gateway--user-onboarding-starten"><code>/user-onboarding</code> starten</h3>
 <ol>
-<li>Öffne Claude Code (Desktop-App oder <code>claude</code> im Terminal), starte eine neue Session und wähl einen beliebigen Ordner, zum Beispiel Downloads. Dort wird nichts abgelegt, gearbeitet wird später auf der VM.</li>
-<li>Gib <code>/user-onboarding</code> ein und beantworte die Rückfragen: <strong>„Eine Cockpit-Adresse&quot;</strong>, dann die VM-Adresse (der Teil hinter <code>-cockpit.</code> in deinem Cockpit-Link, z.B. <code>srv123456.hstgr.cloud</code>) und dein Username (der Teil davor).</li>
-<li>Der Assistent erzeugt deinen Zugangsschlüssel und legt ihn in die Zwischenablage. Den brauchst du im nächsten Schritt.</li>
+<li>Öffne Claude Code, starte eine neue Session in einem beliebigen Ordner, zum Beispiel Downloads.</li>
+<li>Gib <code>/user-onboarding</code> ein. Antworten: <strong>„Eine Cockpit-Adresse&quot;</strong>, dann die VM-Adresse (der Teil hinter <code>-cockpit.</code> in deinem Cockpit-Link) und dein Username (der Teil davor).</li>
+<li>Der Assistent legt deinen Zugangsschlüssel in die Zwischenablage.</li>
 </ol>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--schluessel-selbst-hinterlegen" data-when="paket=claude">
 <h3 class="step optional" id="50-verbinden-gateway--schluessel-selbst-hinterlegen">Schlüssel selbst hinterlegen</h3>
 <ol>
-<li>Öffne im Cockpit den Tab <strong>System</strong> und dort die Karte <strong>„SSH-Zugang&quot;</strong>.</li>
-<li>Füg den Schlüssel aus der Zwischenablage ein. Die Zeile beginnt mit <code>ssh-ed25519</code>. Dann <strong>„Key hinterlegen&quot;</strong> klicken.</li>
-<li>Mach im Assistenten weiter: Er prüft die Verbindung sofort, du wartest auf niemanden.</li>
+<li>Cockpit → Tab <strong>System</strong> → Karte <strong>„SSH-Zugang&quot;</strong>.</li>
+<li>Schlüssel einfügen (beginnt mit <code>ssh-ed25519</code>) → <strong>„Key hinterlegen&quot;</strong>.</li>
+<li>Im Assistenten weitermachen, er prüft die Verbindung sofort.</li>
 </ol>
-<p>Das Feld nimmt nur den <strong>öffentlichen</strong> Schlüssel. Lad niemals die private Schlüsseldatei hoch und verschick sie auch nicht. Fehlt die Karte „SSH-Zugang&quot;, schick deinen Schlüssel an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>; der Assistent hat die Vorlage dafür.</p>
+<p>Nur den öffentlichen Schlüssel einfügen, nie die private Datei.</p>
 </div>
 <div class="slide" data-slide="step" data-step="50-verbinden-gateway--claude-desktop-app-verbinden" data-when="paket=claude">
 <h3 class="step optional" id="50-verbinden-gateway--claude-desktop-app-verbinden">Claude-Desktop-App verbinden</h3>
 <ol>
-<li>Der Assistent trägt die VM als <code>ki-os-vm</code> in deine Claude-Desktop-App ein.</li>
-<li>Beende die Desktop-App danach komplett und öffne sie neu. Sie liest die Einstellung nur beim Start.</li>
-<li>Wähl in der App die VM (<code>ki-os-vm</code> / <code>KI-OS</code>) aus. Sie erscheint ohne Rückfrage („Trust-Prompt&quot;).</li>
+<li>Der Assistent trägt die VM als <code>ki-os-vm</code> in die Claude-Desktop-App ein.</li>
+<li>Beende die App komplett und öffne sie neu.</li>
+<li>Wähl in der App die VM (<code>ki-os-vm</code> / <code>KI-OS</code>).</li>
 </ol>
-<details class="meta"><summary>Fertig, wenn …</summary>
-<ul>
-<li>du dich bei allen Links mit dem Firmen-Konto anmelden kannst,</li>
-<li>die Hermes-Desktop-App mit deiner VM verbunden ist (mit Hermes),</li>
-<li>im VM-Desktop kein Login-Terminal mehr wartet (mit Claude),</li>
-<li>jedes Firmen-Tool im Browser der VM einmal angemeldet ist und Daten liefert (Bot Screen bzw. VM-Desktop),</li>
-<li>Outlook für die KI freigeschaltet ist, falls ihr es angebunden habt,</li>
-<li>deine Testaufgabe eine Antwort bekommen hat,</li>
-<li>optional: die VM in der Claude-Desktop-App auftaucht (mit Claude).</li>
-</ul>
-</details>
 <details class="meta"><summary>Wenn etwas klemmt</summary>
 <ul>
 <li><strong>403 beim Anmelden:</strong> Konto noch nicht freigeschaltet oder falsche Adresse. Gib <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> Bescheid.</li>
-<li><strong>Login-Terminal taucht immer wieder auf (Claude):</strong> Geh den Login-Ablauf einmal komplett durch (Link öffnen, anmelden, Code einfügen).</li>
-<li><strong>Optionale Schritte:</strong> Starte <code>/user-onboarding</code> einfach erneut. Der Assistent richtet nur nach, was fehlt; reparieren ist derselbe Weg wie einrichten.</li>
+<li><strong>Login-Terminal taucht immer wieder auf (Claude):</strong> Einmal komplett durchgehen: Link öffnen, anmelden, Code einfügen.</li>
+<li><strong>Optionale Schritte:</strong> <code>/user-onboarding</code> erneut starten, er richtet nur nach, was fehlt.</li>
 <li>Alles andere: kurz bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> melden.</li>
 </ul>
-</details>
-<details class="meta"><summary>So arbeitest du danach</summary>
-<p>Mit Hermes in der Hermes-Desktop-App, mit Claude über die gebookmarkten Links im Browser, von jedem Gerät, auch vom Handy, oder in der Claude-Desktop-App mit der VM als Projekt. Deine Dateien liegen in eurem Firmenordner (SharePoint / Google Drive) bzw. im Explorer der Oberfläche.</p>
 </details>
 </div>
 </section>
 <section class="block" id="block-90-abschluss" data-block="90-abschluss" hidden>
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Wie es weitergeht</h2>
-<p>Sobald eure Registrierung aus Teil 1 und der Firmen-Login aus <a class="jump" data-teil="3" href="#">Teil 3</a> bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> angekommen sind, übernehmen wir:</p>
 <ol>
-<li>Wir richten die VM ein: Betriebssystem-Härtung, KI-OS-Plattform und einen Arbeitsbereich für jeden Mitarbeiter<span class="ph" data-ph="USERS_KLAMMER"></span>.</li>
-<li>Jeder Mitarbeiter bekommt seine Zugangsdaten in einer kurzen persönlichen Nachricht. Wie es für ihn weitergeht, steht in <a class="jump" data-teil="5" href="#">Teil 5 dieser Anleitung</a> („Mit deiner VM verbinden&quot;): je nach Setup ein Browser-Link mit eurem Firmen-Login oder eine kurze Einrichtung auf dem eigenen Gerät. Bis die VM steht, ist Teil 5 gesperrt und schaltet sich dann von selbst frei. Der Link bleibt derselbe.</li>
-<li>Wir melden uns für die erste gemeinsame Session. Dort richten wir das Unternehmenswissen ein und gehen die ersten Arbeitsabläufe durch.</li>
+<li>Sobald eure Anmeldung aus dem <a class="jump" data-teil="3" href="#">Firmen-Login</a> bei <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> ist, richten wir eure VM ein, mit einem Arbeitsbereich für jeden Mitarbeiter<span class="ph" data-ph="USERS_KLAMMER"></span>.</li>
+<li>Jeder Mitarbeiter bekommt seine Zugangsdaten in einer persönlichen Nachricht. Danach öffnet er diese Seite wieder und verbindet sich.</li>
+<li>Wir melden uns für die erste gemeinsame Session.</li>
 </ol>
-<p>Danach läuft der Betrieb: Updates und Wartung macht Mitarbyte, ohne dass ihr etwas tun müsst. Den Zugriff könnt ihr jederzeit selbst entziehen (siehe „Zugang jederzeit entziehbar&quot; in den jeweiligen Kapiteln).</p>
-<blockquote><p>Fehlende Teile lassen sich jederzeit nachholen; gebt <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> kurz Bescheid, sobald ein Teil fertig ist.</p></blockquote>
+<p>Updates und Wartung übernimmt danach Mitarbyte.</p>
+<details class="meta"><summary>Zugang jederzeit entziehen</summary>
+<ul>
+<li><strong>Mitarbyte-Zugang zur VM:</strong> im Browser-Terminal als <code>root</code> diese Zeile ausführen. Wir empfehlen, damit bis zum Ende der Betreuung zu warten.</li>
+</ul>
+<div class="codewrap"><pre><code>curl -fsSL https://raw.githubusercontent.com/Mitarbyte/marketplace/main/selfservice.sh -o /root/mitarbyte.sh &amp;&amp; bash /root/mitarbyte.sh revoke</code></pre></div>
+<ul>
+<li><strong>Firmen-Login:</strong> die App <code>Mitarbyte KI-OS Gateway</code> (bzw. den Google-Zugang) oder nur ihr Secret löschen. Dann kann sich niemand mehr anmelden.</li>
+<li><strong>Outlook &amp; SharePoint:</strong> die App <code>Mitarbyte KI-OS M365</code> löschen. Der Zugang zur VM bleibt.</li>
+<li><strong>Einzelner Mitarbeiter:</strong> kurze Nachricht an <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span>, wir sperren ihn sofort.</li>
+</ul>
+</details>
 </div>
 </section>
   </main>
@@ -1400,11 +1282,8 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
     </div>
   </div>
   <footer>
-    Mitarbyte KI-OS · Konfiguration und Fortschritt bleiben im Link bzw. in
-    deinem Browser; nur beim Absenden des Registrierungs-Formulars werden
-    eure Antworten an Mitarbyte übermittelt (via Web3Forms). Videos liegen
-    auf dieser Seite selbst und laden erst beim Abspielen; ein YouTube-Video
-    lädt erst beim Klick (Daten gehen dann an Google).
+    Dein Fortschritt bleibt in diesem Browser. Nur das Formular schickt
+    Angaben an Mitarbyte (via Web3Forms). Videos laden erst beim Abspielen.
     · <a href="#" id="showall">Alle Schritte auf einer Seite anzeigen</a>
   </footer>
   <div class="progfoot">
@@ -1420,17 +1299,18 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
     <label>Firmenname
       <input name="firma" type="text" autocomplete="organization">
     </label>
-    <label>Gewünschte User-Namen <span class="ssf-sub">(höchstens drei, am einfachsten die Vornamen)</span>
+    <label>Gewünschte User-Namen <span class="ssf-sub">(am einfachsten die Vornamen, höchstens drei)</span>
       <input name="user1" type="text" data-user placeholder="z.B. anna" autocomplete="off">
-      <input name="user2" type="text" data-user placeholder="weiterer User (optional)" autocomplete="off">
-      <input name="user3" type="text" data-user placeholder="weiterer User (optional)" autocomplete="off">
+      <input name="user2" type="text" data-user placeholder="weiterer User" autocomplete="off" hidden>
+      <input name="user3" type="text" data-user placeholder="weiterer User" autocomplete="off" hidden>
     </label>
+    <button type="button" class="ssf-add">+ weiteren User</button>
     <p class="ssf-sub ssf-fest" hidden>Grau hinterlegte Namen haben wir schon mit euch festgelegt.</p>
     <div class="ssf-warn" data-warn="users" hidden></div>
-    <label>IT-Ansprechpartner — Name
+    <label>IT-Ansprechpartner: Name <span class="ssf-sub">(für Rückfragen)</span>
       <input name="it_name" type="text" autocomplete="name">
     </label>
-    <label>IT-Ansprechpartner — E-Mail
+    <label>IT-Ansprechpartner: E-Mail
       <input name="it_mail" type="email" autocomplete="email">
     </label>
     <label data-field="idp">Nutzt ihr Microsoft 365 oder Google Workspace?
@@ -1446,12 +1326,16 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
     <label>Hostname der VM <span class="ssf-sub">(ebenfalls in der Übersicht)</span>
       <input name="vm_host" type="text" data-host-field placeholder="srv123456.hstgr.cloud" autocomplete="off">
     </label>
+    <label class="ssf-check" data-field="confirm" hidden>
+      <input type="checkbox" name="confirm">
+      <span>Ich habe den Befehl im Browser-Terminal ausgeführt und die Werte eingetragen.</span>
+    </label>
     <input type="checkbox" name="botcheck" class="ssf-bot" tabindex="-1" autocomplete="off">
     <input type="hidden" name="slug">
     <div class="ssf-status" hidden></div>
     <button type="submit" class="ssf-btn">Registrierung absenden</button>
-    <p class="ssf-note">Beim Absenden werden diese Antworten (keine Passwörter,
-    keine Geheimnisse) an Mitarbyte übermittelt (via Web3Forms).</p>
+    <p class="ssf-note">Die Angaben gehen per Web3Forms an Mitarbyte. Keine
+    Passwörter, keine Secrets.</p>
   </form>
 </template>
 
@@ -1460,14 +1344,13 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
     <label>Hostname eurer VM <span class="ssf-sub">(hPanel → VPS → Übersicht, Form <code>srv123456.hstgr.cloud</code>)</span>
       <input type="text" data-host-field placeholder="srv123456.hstgr.cloud" autocomplete="off">
     </label>
-    <p class="ssf-note">Eure Redirect-URI erscheint damit automatisch an allen
-    Stellen dieser Seite — nichts selbst zusammenbauen.</p>
+    <p class="ssf-note">Die Adresse erscheint damit überall auf dieser Seite.</p>
   </div>
 </template>
 
 <script>
 "use strict";
-var META = [{"id": "00-intro", "title": "Überblick", "part": "0", "when": []}, {"id": "10-vps-hostinger", "title": "Teil 1 — VM einrichten", "part": "1", "when": []}, {"id": "30-tenant-app-google", "title": "Teil 3 — Firmen-Login (Google Workspace)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "google"}]}, {"id": "30-tenant-app-m365", "title": "Teil 3 — Firmen-Login (Microsoft 365)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "m365"}]}, {"id": "35-anbindungen-m365", "title": "Teil 4 — Outlook & SharePoint anbinden", "part": "4", "when": [{"k": "tool", "v": "outlook|sharepoint"}]}, {"id": "tool-casavi", "title": "Teil 4 — casavi anbinden", "part": "4", "when": [{"k": "tool", "v": "casavi"}]}, {"id": "tool-messdienst", "title": "Was der Kunde bei seinen Messdienstleistern beantragen muss", "part": "4", "when": [{"k": "tool", "v": "messdienst"}]}, {"id": "40-arbeitsplatz-hermes", "title": "Teil 2 — Hermes-Desktop-App installieren", "part": "2", "when": [{"k": "paket", "v": "hermes"}]}, {"id": "40-arbeitsplatz-mac", "title": "Teil 2 — Arbeitsplatz einrichten (macOS)", "part": "2", "when": [{"k": "os", "v": "mac"}, {"k": "paket", "v": "claude"}]}, {"id": "40-arbeitsplatz-win", "title": "Teil 2 — Arbeitsplatz einrichten (Windows)", "part": "2", "when": [{"k": "os", "v": "win"}, {"k": "paket", "v": "claude"}]}, {"id": "50-verbinden-gateway", "title": "Teil 5 — Mit deiner VM verbinden", "part": "5", "when": [], "gate": "ready"}, {"id": "90-abschluss", "title": "Wie es weitergeht", "part": "9", "when": []}];
+var META = [{"id": "00-intro", "title": "Überblick", "part": "0", "when": []}, {"id": "10-vps-hostinger", "title": "Teil 1 — VM einrichten", "part": "1", "when": []}, {"id": "30-tenant-app-google", "title": "Teil 3 — Firmen-Login (Google Workspace)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "google"}]}, {"id": "30-tenant-app-m365", "title": "Teil 3 — Firmen-Login (Microsoft 365)", "part": "3", "when": [{"k": "mode", "v": "gateway"}, {"k": "idp", "v": "m365"}]}, {"id": "35-anbindungen-m365", "title": "Teil 4 — Outlook & SharePoint anbinden", "part": "4", "when": [{"k": "tool", "v": "outlook|sharepoint"}]}, {"id": "tool-casavi", "title": "Teil 4 — casavi anbinden", "part": "4", "when": [{"k": "tool", "v": "casavi"}]}, {"id": "tool-messdienst", "title": "Was der Kunde bei seinen Messdienstleistern beantragen muss", "part": "4", "when": [{"k": "tool", "v": "messdienst"}]}, {"id": "40-arbeitsplatz-hermes", "title": "Teil 2 — Hermes-Desktop-App installieren", "part": "2", "when": [{"k": "paket", "v": "hermes"}], "osSteps": true}, {"id": "40-arbeitsplatz-mac", "title": "Teil 2 — Arbeitsplatz einrichten (macOS)", "part": "2", "when": [{"k": "os", "v": "mac"}, {"k": "paket", "v": "claude"}]}, {"id": "40-arbeitsplatz-win", "title": "Teil 2 — Arbeitsplatz einrichten (Windows)", "part": "2", "when": [{"k": "os", "v": "win"}, {"k": "paket", "v": "claude"}]}, {"id": "50-verbinden-gateway", "title": "Teil 5 — Mit deiner VM verbinden", "part": "5", "when": [], "gate": "ready"}, {"id": "90-abschluss", "title": "Wie es weitergeht", "part": "9", "when": []}];
 /* Web3Forms-Empfaenger, zur Buildzeit aus admins/web3forms.list eingesetzt:
    {always: "<manager>", keys: {"<manager>": "<access-key>"}}. Access-Keys sind
    public by design (Alias auf ein Postfach, kein Secret). Ein Key = ein
@@ -1525,9 +1408,11 @@ function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 var origIdp = cfg.idp;
 var osChooser = false, idpChooser = false;
 /* Nur fragen, wenn es fuer diese Config ueberhaupt einen os-Baustein gibt
-   (ohne Claude-Paket: kein Claude-Teil 2, also keine OS-Frage). */
+   (ohne Claude-Paket: kein Claude-Teil 2, also keine OS-Frage) oder einen
+   os-Schritt in einem sichtbaren Baustein (Hermes-App: Mac/Windows getrennt,
+   damit jeder nur seine Anleitung liest). */
 var osRelevant = META.some(function (m) {
-  return m.when.some(function (c) { return c.k === "os"; }) && visibleAnyOs(m);
+  return (m.osSteps || m.when.some(function (c) { return c.k === "os"; })) && visibleAnyOs(m);
 });
 if (osRelevant && !listVal(cfg.os).length) {
   var storedOs = null;
@@ -1680,9 +1565,9 @@ function phValue(name) {
     case "USERS_KLAMMER": return names.length ? " (" + names.join(", ") + ")" : "";
     case "MANAGERS": return mgrEffective().join(",") || null;
     case "VM_PLAN":
-      if (cfg.plan) return cfg.plan;
-      if (names.length) return names.length <= 2 ? "KVM 2" : "KVM 4";
-      return null;
+      /* KVM 2 ist zu schwach (Nils, 12.12.2026): Empfehlung immer KVM 4;
+         ein im Intake bestellter Plan gewinnt */
+      return cfg.plan || "KVM 4";
     /* Oberflaeche je Paket, in der Reihenfolge der Liste (zwei Pakete =
        beide). Ohne Paketliste bleibt der generische Build-Fallback stehen. */
     case "OBERFLAECHE":
@@ -1733,6 +1618,15 @@ if (ROLES.indexOf(role) < 0) role = null;
 function roleAllows(b) {
   var r = roleOfPart(b.part);
   return !r || !role || role === "alle" || role === r;
+}
+/* Startbildschirm (gefuehrter Modus): solange eine Frage offen ist, zeigt die
+   Seite nur sie. Reihenfolge: Rolle, dann Betriebssystem (nur Mitarbeiter),
+   dann Firmen-Login M365/Google (nur IT, nur ohne idp im Link). */
+function pendingQuestion() {
+  if (!role) return "role";
+  if (osChooser === true && (role === "mitarbeiter" || role === "alle")) return "os";
+  if (idpChooser === true && (role === "it" || role === "alle")) return "idp";
+  return null;
 }
 
 /* ---- Bloecke: when-sichtbar (unsichtbare fliegen raus), NICHT rollen-
@@ -1786,6 +1680,54 @@ Array.prototype.forEach.call(document.querySelectorAll("a.jump[data-teil]"), fun
 /* ---- Checkliste: Zustand im localStorage (storeKey s. oben) ---- */
 var state = {};
 try { state = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch (e) { state = {}; }
+/* Step-IDs kommen aus den Titeln. Die kuerzeren Titel (Call 10.12.2026)
+   haetten Kunden mitten in der Einrichtung ihre Haken gekostet und sie auf
+   „VM kaufen" zurueckgeschickt. Alte Haken einmalig uebernehmen; die
+   Registrierung (frueher Teil 1) ist jetzt der letzte Schritt im Firmen-Login. */
+var STEP_ALT = {
+  "10-vps-hostinger--schritt-1-vm-plan-bei-hostinger-kaufen": ["10-vps-hostinger--vm-bei-hostinger-kaufen"],
+  "10-vps-hostinger--schritt-2-betriebssystem-setup-starten": ["10-vps-hostinger--betriebssystem-waehlen"],
+  "10-vps-hostinger--schritt-3-root-passwort-hostname-und-mitarbyte-schluessel-se": ["10-vps-hostinger--passwort-und-mitarbyte-schluessel-eintragen"],
+  "10-vps-hostinger--schritt-4-backups-aktivieren-malware-scanner-ablehnen": ["10-vps-hostinger--backups-an-malware-scanner-aus"],
+  "10-vps-hostinger--schritt-5-bei-mitarbyte-anmelden-formular": ["30-tenant-app-m365--bei-mitarbyte-anmelden", "30-tenant-app-google--bei-mitarbyte-anmelden"],
+  "30-tenant-app-google--die-redirect-uri": ["30-tenant-app-google--hostnamen-der-vm-eintragen"],
+  "30-tenant-app-google--schritt-b1-zustimmungsbildschirm-konfigurieren": ["30-tenant-app-google--zustimmungsbildschirm-einrichten"],
+  "30-tenant-app-google--schritt-b2-oauth-client-erstellen": ["30-tenant-app-google--zugang-anlegen"],
+  "30-tenant-app-google--werte-uebergeben-im-browser-terminal-der-vm": ["30-tenant-app-google--werte-auf-der-vm-eintragen"],
+  "30-tenant-app-m365--die-redirect-uri": ["30-tenant-app-m365--hostnamen-der-vm-eintragen"],
+  "30-tenant-app-m365--schritt-a1-app-registrierung-anlegen": ["30-tenant-app-m365--app-anlegen"],
+  "30-tenant-app-m365--schritt-a2-tenant-id-und-client-id-notieren": ["30-tenant-app-m365--zwei-ids-kopieren"],
+  "30-tenant-app-m365--schritt-a3-client-secret-erzeugen": ["30-tenant-app-m365--geheimen-schluessel-erzeugen"],
+  "30-tenant-app-m365--schritt-a4-berechtigungen-pruefen-und-zustimmung-erteilen": ["30-tenant-app-m365--zustimmung-erteilen"],
+  "30-tenant-app-m365--schritt-a6-zweite-app-fuer-den-firmenordner-sync": ["30-tenant-app-m365--zweite-app-fuer-den-firmenordner"],
+  "30-tenant-app-m365--werte-uebergeben-im-browser-terminal-der-vm": ["30-tenant-app-m365--werte-auf-der-vm-eintragen"],
+  "35-anbindungen-m365--app-registrierung-anlegen": ["35-anbindungen-m365--app-anlegen"],
+  "35-anbindungen-m365--tenant-id-und-client-id-notieren": ["35-anbindungen-m365--zwei-ids-kopieren"],
+  "35-anbindungen-m365--client-secret-erzeugen": ["35-anbindungen-m365--geheimen-schluessel-erzeugen"],
+  "35-anbindungen-m365--freigaben-fuer-geteilte-postfaecher": ["35-anbindungen-m365--geteilte-postfaecher-freigeben"],
+  "35-anbindungen-m365--werte-uebergeben-im-browser-terminal-der-vm": ["35-anbindungen-m365--werte-auf-der-vm-eintragen"],
+  "40-arbeitsplatz-hermes--schritt-1-app-herunterladen-und-installieren": ["40-arbeitsplatz-hermes--app-installieren", "40-arbeitsplatz-hermes--app-installieren-2"],
+  "40-arbeitsplatz-mac--schritt-1-claude-desktop-app-installieren": ["40-arbeitsplatz-mac--claude-desktop-app-installieren"],
+  "40-arbeitsplatz-mac--schritt-2-anmelden": ["40-arbeitsplatz-mac--anmelden"],
+  "40-arbeitsplatz-mac--schritt-3-code-funktion-einrichten": ["40-arbeitsplatz-mac--code-funktion-einrichten"],
+  "40-arbeitsplatz-mac--schritt-4-funktionstest": ["40-arbeitsplatz-mac--funktionstest"],
+  "40-arbeitsplatz-win--schritt-1-voraussetzungen-pruefen": ["40-arbeitsplatz-win--voraussetzungen-pruefen"],
+  "40-arbeitsplatz-win--schritt-2-claude-desktop-app-installieren": ["40-arbeitsplatz-win--claude-desktop-app-installieren"],
+  "40-arbeitsplatz-win--schritt-3-anmelden": ["40-arbeitsplatz-win--anmelden"],
+  "40-arbeitsplatz-win--schritt-4-code-funktion-einrichten": ["40-arbeitsplatz-win--code-funktion-einrichten"],
+  "40-arbeitsplatz-win--schritt-5-funktionstest": ["40-arbeitsplatz-win--funktionstest"],
+  "50-verbinden-gateway--hermes-desktop-app-verbinden": ["50-verbinden-gateway--hermes-app-verbinden"],
+  "50-verbinden-gateway--lesezeichen-und-erste-aufgabe": ["50-verbinden-gateway--erste-aufgabe-stellen"],
+  "50-verbinden-gateway--lesezeichen-setzen-und-erste-aufgabe": ["50-verbinden-gateway--erste-aufgabe-stellen-2"]
+};
+(function () {
+  var moved = false;
+  Object.keys(STEP_ALT).forEach(function (alt) {
+    if (!state[alt]) return;
+    STEP_ALT[alt].forEach(function (neu) { if (!state[neu]) { state[neu] = true; moved = true; } });
+  });
+  if (moved) try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {}
+})();
 function save() {
   try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {}
 }
@@ -1826,6 +1768,9 @@ function rebuildModel() {
   chapters = []; slides = []; slideIndex = {}; chapterFirst = {};
   blocks.forEach(function (b) {
     if (!roleAllows(b)) return;
+    /* Der Ueberblick ist nur der Startbildschirm: sind alle Fragen beantwortet,
+       gehoert er nicht mehr zum Ablauf (kein Zurueck auf die Rollenwahl). */
+    if (b.part === "0" && !pendingQuestion()) return;
     var c = { id: b.id, title: b.title, part: b.part, el: b.el, slides: [],
               steps: [], locked: !!b.locked };
     b.slideEls.forEach(function (el) {
@@ -1874,7 +1819,10 @@ function numberChapters() {
       c.no = c.part + "abcdefgh".charAt(seen[c.part] - 1);
     } else { c.no = c.part; }
     var h2 = c.el && c.el.querySelector("h2.block-title");
-    if (h2) h2.textContent = fullTitle(c);
+    /* Nur die Teil-Nummer entfernen; andere Ueberschriften (Ueberblick mit
+       Firmenname) bleiben unangetastet. Regex
+       literal, weil numberChapters() schon vor RE_PART laeuft. */
+    if (h2 && /^Teil\s+\d+\s*[—–-]\s*/.test(h2.textContent)) h2.textContent = fullTitle(c);
   });
 }
 rebuildModel();
@@ -1971,12 +1919,16 @@ function blockOfSlideId(id) {
   for (var i = 0; i < blocks.length; i++) if (blocks[i].el === el) return blocks[i];
   return null;
 }
-/* Deep-Link gewinnt: zeigt p= in ein rollen-verstecktes Kapitel, wird die
-   passende Rolle gesetzt und gespeichert. true = Modell wurde neu gebaut. */
+/* Deep-Link gewinnt: zeigt p= in ein Kapitel einer Rolle, die noch nicht
+   gewaehlt ist (oder die gerade versteckt ist), wird die passende Rolle
+   gesetzt und gespeichert. So landet ein Mitarbeiter aus der Uebergabe-
+   Nachricht direkt bei „Verbinden" statt auf der Rollenwahl.
+   true = Modell wurde neu gebaut. */
 function roleForDeepLink(pid) {
-  if (!pid || resolveSlide(pid) >= 0) return false;
+  if (!pid) return false;
+  if (role && resolveSlide(pid) >= 0) return false;
   var b = blockOfSlideId(pid);
-  if (!b || roleAllows(b)) return false;
+  if (!b || (role && roleAllows(b))) return false;
   var r = roleOfPart(b.part);
   if (!r) return false;
   role = r;
@@ -2056,12 +2008,12 @@ function makeBadge(s, cls) {
 var RE_PART = /^Teil\s+\d+\s*[—–-]\s*/;
 var RE_STEP = /^Schritt\s+([A-Z]?\d+)\s*[—–-]\s*/;
 function partNo(c) { return c.no || ""; }
-function stripPart(title) { return String(title || "").replace(RE_PART, ""); }
-/* Titel mit eigener Nummer: "Teil 4 — casavi anbinden" -> "Teil 4b — …".
-   Regex hier literal, weil numberChapters() schon vor RE_PART laeuft. */
+function stripPart(title) { return String(title || "").replace(/^Teil\s+\d+\s*[—–-]\s*/, ""); }
+/* Gefuehrter Modus: Kunden sehen keine Teil-Nummern mehr (Call 10.12.2026,
+   „1, dann 3, dann 2"). part bleibt die interne ID fuer Rolle, Sprung-Links
+   und CLI; angezeigt wird nur der Name. */
 function fullTitle(c) {
-  var re = /^Teil\s+\d+\s*[—–-]\s*/;
-  return c.no && re.test(c.title) ? "Teil " + c.no + " — " + c.title.replace(re, "") : c.title;
+  return stripPart(c.title);
 }
 function stepKey(s) {
   var m = RE_STEP.exec(String(s.title || ""));
@@ -2203,11 +2155,27 @@ var prevBtn = document.getElementById("prevbtn");
 var nextBtn = document.getElementById("nextbtn");
 var skipBtn = document.getElementById("skipbtn");
 var stateEl = document.getElementById("pagerstate");
-function partPrefix(c) { return c.no ? "Teil " + c.no + " · " : ""; }
+function partPrefix(c) { return ""; }
 function firstOpenRequired() {
   var req = allRequired();
   for (var i = 0; i < req.length; i++) if (!state[req[i].id]) return req[i];
   return null;
+}
+/* Pflicht-Schritte in gesperrten Kapiteln (noch nicht im Modell, aber im DOM;
+   per data-when entfernte Slides haben keinen parentNode mehr) */
+function lockedRequiredCount() {
+  var n = 0;
+  chapters.forEach(function (c) {
+    if (!c.locked) return;
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i].id !== c.id) continue;
+      (blocks[i].realSlides || []).forEach(function (el) {
+        var h = el.querySelector("h3.step");
+        if (h && el.parentNode && !h.classList.contains("optional")) n++;
+      });
+    }
+  });
+  return n;
 }
 function refresh() {
   /* Gesamt (Sidebar-Footer): nur Pflicht-Schritte, optionale als Suffix */
@@ -2219,37 +2187,39 @@ function refresh() {
     done + " von " + req.length + " Schritten";
   document.getElementById("totalopt").textContent =
     opt.length ? stepsDone(opt) + " von " + opt.length + " optionalen" : "";
-  /* Position im Kapitel (Topbar): ein Segment pro Schritt — erledigt =
-     accent, aktuell = seg-cur, offen = seg-todo, optional gedimmt */
+  /* Fortschritt (Topbar): EIN Balken ueber alle Pflicht-Schritte der Rolle,
+     dazu „Schritt k von n". Keine Teile-Uebersicht (Call 10.12.2026).
+     Gesperrte Schritte (Verbinden, bevor die VM steht) zaehlen mit, sonst
+     stuende der Balken nach der App-Installation auf 100 %. */
   var s = slides[current];
   var prog = document.getElementById("pageprog");
-  if (s && s.chapter.steps.length) {
-    var c = s.chapter, n = c.steps.length, k = s.kind === "step" ? c.steps.indexOf(s) + 1 : 0;
+  var total = req.length + lockedRequiredCount();
+  if (s && total && !pendingQuestion()) {
     prog.hidden = false;
-    var bar = document.getElementById("pagebar");
-    Array.prototype.forEach.call(bar.querySelectorAll(".seg"), function (e) { bar.removeChild(e); });
-    c.steps.forEach(function (st, i) {
-      var seg = document.createElement("span");
-      seg.className = "seg" + (state[st.id] ? " done" : "") + (i + 1 === k ? " cur" : "")
-        + (st.optional ? " opt" : "");
-      bar.appendChild(seg);
-    });
-    document.getElementById("pagecount").textContent =
-      partPrefix(c) + (k ? "Schritt " + k + " von " + n : "Überblick · " + n + " Schritte");
+    document.getElementById("pagefill").style.width = (100 * done / total) + "%";
+    var pos;
+    if (s.kind === "step" && !s.optional) pos = req.indexOf(s) + 1;
+    else {
+      /* Einleitung/Abschluss: der naechste Pflicht-Schritt ab hier */
+      pos = 0;
+      for (var i = current; i < slides.length && !pos; i++) {
+        var ix = req.indexOf(slides[i]);
+        if (ix >= 0) pos = ix + 1;
+      }
+    }
+    document.getElementById("pagecount").textContent = s.kind === "gate"
+      ? "Wartet auf eure VM"
+      : (s.optional ? "optionaler Schritt"
+      : (pos ? "Schritt " + pos + " von " + total : done + " von " + total + " erledigt"));
   } else {
     prog.hidden = true;
   }
+  document.body.classList.toggle("gate", !!pendingQuestion());
   /* Pager */
   var last = current >= slides.length - 1;
   var openStep = !!s && s.kind === "step" && !state[s.id];
   var next = last ? null : slides[current + 1];
-  /* Vom Ueberblick (Teil 0) fuehrt „Weiter" zum Teil, der als Naechstes dran
-     ist — nach Teil 1 also zu Teil 3, nicht zurueck in den erledigten Teil 1. */
   pagerJump = null;
-  if (s && s.chapter.part === "0" && next) {
-    var nxc = nextChapter();
-    if (nxc && next.chapter !== nxc) { pagerJump = nxc; next = nxc.slides[0]; }
-  }
   prevBtn.hidden = current <= 0;
   skipBtn.hidden = !(openStep && !last);
   /* Vorschau auf die naechste Slide (Karten-Fuss); die letzte Slide zeigt
@@ -2259,7 +2229,7 @@ function refresh() {
   if (next && s) {
     var ht = "";
     if (next.chapter !== s.chapter) ht = "Danach: " + fullTitle(next.chapter);
-    else if (next.kind === "step") ht = "Danach: Schritt " + stepKey(next) + " — " + stripStep(next.title);
+    else if (next.kind === "step") ht = "Danach: " + stripStep(next.title);
     if (ht) { hint.textContent = ht; hint.hidden = false; }
   }
   if (openStep) {
@@ -2281,8 +2251,8 @@ function refresh() {
       var gesperrt = false;
       chapters.forEach(function (c) { if (c.locked) gesperrt = true; });
       stateEl.textContent = gesperrt
-        ? "Alle freigeschalteten Schritte erledigt — Teil 5 folgt, sobald deine VM bereit ist"
-        : "Fertig 🎉 — alle Schritte erledigt";
+        ? "Alles erledigt, was gerade geht. Der Rest folgt, sobald eure VM bereit ist."
+        : "Fertig, alle Schritte erledigt 🎉";
     } else {
       var k2 = req.length - done;
       var lb = document.createElement("button");
@@ -2376,22 +2346,91 @@ function roleLabel(r) {
   if (r === "mitarbeiter") return "Mitarbeiter: Arbeitsplatz + Verbinden";
   return "alle Teile";
 }
+function gateCard(title, sub, onClick) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "gate-card";
+  var t = document.createElement("b");
+  t.textContent = title;
+  b.appendChild(t);
+  if (sub) {
+    var s = document.createElement("span");
+    s.textContent = sub;
+    b.appendChild(s);
+  }
+  b.addEventListener("click", onClick);
+  return b;
+}
+/* os/idp wirken schon beim Aussortieren der Bausteine (visible()), deshalb
+   speichern und neu laden; die Rolle wechselt ohne Reload (setRole). */
+function chooseAndReload(key, value) {
+  lsSet(storeKey + ":" + key, value);
+  location.reload();
+}
+/* Startbildschirm: genau EINE Frage mit grossen Karten, sonst nichts
+   (Moritz/Imran im Call 10.12.2026: die kleine Rollen-Karte wurde
+   uebersehen, Betriebssystem-Wahl war unsichtbar). */
 function renderRoleChooser() {
+  var rc = document.getElementById("rolechange");
+  if (rc) rc.hidden = !role;
   if (!roleBox) return;
   roleBox.textContent = "";
-  if (!role) {
-    roleBox.appendChild(chooserCard(
-      "Was richtest du ein? Danach bleiben links nur die passenden Teile.",
-      [{ label: "VM, Firmen-Login & Anbindungen (IT)", value: "it" },
-       { label: "Meinen Arbeitsplatz (Mitarbeiter)", value: "mitarbeiter" },
-       { label: "Alles anzeigen", value: "alle" }], "role", setRole));
-  } else {
-    /* Eine Kundin hat den kleinen Link uebersehen — deshalb dieselbe Karte
-       wie die Erstwahl, mit Button statt Fussnote. */
-    roleBox.appendChild(chooserCard(
-      "Du siehst gerade: " + roleLabel(role) + ". Nicht dein Teil?",
-      [{ label: "Rolle ändern", value: null }], "role", function () { setRole(null); }));
+  var q = pendingQuestion();
+  if (!q) return;
+  roleBox.className = "gatebox";
+  var h = document.createElement("p");
+  h.className = "gate-q";
+  var cards = document.createElement("div");
+  cards.className = "gate-cards";
+  if (q === "role") {
+    h.textContent = "Was richtest du ein?";
+    cards.appendChild(gateCard("Die technische Einrichtung",
+      "VM, Firmen-Login und Anbindungen. Meist eure IT oder die Geschäftsführung, einmal für die ganze Firma.",
+      function () { setRole("it"); }));
+    cards.appendChild(gateCard("Meinen Arbeitsplatz",
+      "App installieren und mit der VM verbinden. Das macht jeder Mitarbeiter für sich.",
+      function () { setRole("mitarbeiter"); }));
+  } else if (q === "os") {
+    h.textContent = "Welches System nutzt du?";
+    cards.appendChild(gateCard("Windows", "", function () { chooseAndReload("os", '["win"]'); }));
+    cards.appendChild(gateCard("Mac", "", function () { chooseAndReload("os", '["mac"]'); }));
+    if (role === "alle") {
+      cards.appendChild(gateCard("Beides", "", function () { chooseAndReload("os", '["mac","win"]'); }));
+    }
+  } else if (q === "idp") {
+    h.textContent = "Womit meldet ihr euch in der Firma an?";
+    cards.appendChild(gateCard("Microsoft 365", "", function () { chooseAndReload("idp", "m365"); }));
+    cards.appendChild(gateCard("Google Workspace", "", function () { chooseAndReload("idp", "google"); }));
   }
+  roleBox.appendChild(h);
+  roleBox.appendChild(cards);
+  if (q === "role") {
+    var more = document.createElement("p");
+    more.className = "gate-more";
+    var a = document.createElement("a");
+    a.href = "#";
+    a.textContent = "Ich möchte alle Schritte sehen";
+    a.addEventListener("click", function (e) { e.preventDefault(); setRole("alle"); });
+    more.appendChild(a);
+    roleBox.appendChild(more);
+  } else {
+    var back = changeLink("Andere Rolle wählen", "role", function () { setRole(null); });
+    roleBox.appendChild(back);
+  }
+}
+/* Wo es nach der Wahl losgeht: im ersten Teil, der noch offen ist (seine
+   Einleitung, bzw. der erste offene Schritt, wenn schon etwas erledigt ist).
+   Ist alles Moegliche erledigt, auf die Sperre von „Verbinden" bzw. den
+   Abschluss. */
+function startSlideId() {
+  var nx = nextChapter();
+  if (nx) {
+    var req = requiredSteps(nx), open = null;
+    for (var i = 0; i < req.length && !open; i++) if (!state[req[i].id]) open = req[i];
+    return open && stepsDone(req) > 0 ? open.id : nx.slides[0].id;
+  }
+  for (var j = 0; j < chapters.length; j++) if (chapters[j].locked) return chapters[j].slides[0].id;
+  return slides.length ? slides[slides.length - 1].id : null;
 }
 function renderOverview() {
   if (!ovEl) return;
@@ -2454,44 +2493,38 @@ function unlockReady() {
 function setRole(r) {
   role = r;
   if (r) lsSet(storeKey + ":role", r); else lsDel(storeKey + ":role");
-  var keep = slides[current] ? slides[current].id : null;
   rebuildModel();
   renderRoleChooser();
   renderOverview();
-  go(keep != null && resolveSlide(keep) >= 0 ? keep : slides[0].id);
+  /* Rolle gewaehlt, aber OS/idp noch offen: Deep-Link-Ziel im Fragment
+     behalten (fromHash), sonst geht es nach dem Reload nicht dorthin */
+  if (pendingQuestion()) go("00-intro", !!r);
+  else go(startSlideId());
 }
 
 /* Deep-Link gewinnt — vor dem Start, damit Chooser + Uebersicht die Rolle
    schon kennen */
-roleForDeepLink(readPageParam());
+if (roleForDeepLink(readPageParam())) rebuildModel();
 
 var introSlide = document.querySelector("#block-00-intro > .slide");
 if (introSlide) {
   roleBox = document.createElement("div");
   roleBox.id = "rolebox";
   introSlide.appendChild(roleBox);
-  if (osChooser === true) {
-    introSlide.appendChild(chooserCard(
-      "Womit arbeitet ihr? Danach richtet sich Teil 2 der Anleitung.",
-      [{ label: "Mac", value: '["mac"]' },
-       { label: "Windows", value: '["win"]' },
-       { label: "Beides", value: '["mac","win"]' }], "os"));
-  }
-  if (idpChooser === true) {
-    introSlide.appendChild(chooserCard(
-      "Nutzt ihr Microsoft 365 oder Google Workspace? Danach richtet sich Teil 3.",
-      [{ label: "Microsoft 365", value: "m365" },
-       { label: "Google Workspace", value: "google" }], "idp"));
-  }
-  if (osChooser === "set") introSlide.appendChild(changeLink("Betriebssystem ändern", "os"));
-  if (idpChooser === "set") introSlide.appendChild(changeLink("Firmen-Login (M365/Google) ändern", "idp"));
-  ovEl = document.createElement("div");
-  ovEl.className = "overview";
-  ovEl.id = "overview";
-  introSlide.appendChild(ovEl);
   renderRoleChooser();
-  renderOverview();
 }
+document.getElementById("rolechange").addEventListener("click", function (e) {
+  e.preventDefault();
+  setRole(null);
+});
+if (cfg.firma) document.getElementById("tbfirma").textContent = "Einrichtung für " + cfg.firma;
+/* Getroffene os/idp-Wahl laesst sich unten auf der Seite aendern */
+(function () {
+  var foot = document.querySelector("footer");
+  if (!foot) return;
+  if (osChooser === "set") foot.appendChild(changeLink("Betriebssystem ändern", "os"));
+  if (idpChooser === "set") foot.appendChild(changeLink("Firmen-Login (M365/Google) ändern", "idp"));
+})();
 
 /* ---- "Alle Schritte anzeigen" + Druck ---- */
 var showallLink = document.getElementById("showall");
@@ -2618,6 +2651,29 @@ function initRegForm(slot) {
     userInputs[i].readOnly = true;
   });
   if (fest.length) form.querySelector(".ssf-fest").hidden = false;
+  /* Ein Feld, weitere per „+" (Imran im Call: nicht drei leere Felder).
+     Felder mit Inhalt (Link oder gespeichert) bleiben sichtbar. */
+  var addBtn = form.querySelector(".ssf-add");
+  function syncUserFields() {
+    var shown = 1;
+    userInputs.forEach(function (el, i) { if (el.value.trim()) shown = Math.max(shown, i + 1); });
+    userInputs.forEach(function (el, i) { if (i < shown) el.hidden = false; });
+    var visibleCount = userInputs.filter(function (el) { return !el.hidden; }).length;
+    addBtn.hidden = visibleCount >= userInputs.length;
+  }
+  addBtn.addEventListener("click", function () {
+    for (var i = 0; i < userInputs.length; i++) {
+      if (userInputs[i].hidden) { userInputs[i].hidden = false; userInputs[i].focus(); break; }
+    }
+    syncUserFields();
+  });
+  syncUserFields();
+  /* Formular nach dem Terminal-Befehl (Firmen-Login): Absenden erst mit
+     Haken, sonst kommt eine Registrierung ohne Werte auf der VM an
+     (Nils im Call 10.12.2026). */
+  var confirmEl = form.querySelector('[data-field="confirm"]');
+  var needConfirm = !!slot.closest('section[data-block^="30-"]');
+  if (confirmEl) confirmEl.hidden = !needConfirm;
   initHostFields(form);
   form.elements.slug.value = cfg.slug || "";
 
@@ -2637,8 +2693,8 @@ function initRegForm(slot) {
     warnEl.hidden = !bad.length;
     warnEl.textContent = bad.length
       ? "Hinweis: '" + bad.join("', '") + "' ist kein gültiger User-Name "
-        + "(Kleinbuchstaben/Ziffern/Bindestrich, 2–31 Zeichen, beginnt mit "
-        + "Buchstabe) — wir melden uns dann mit einem Vorschlag."
+        + "(Kleinbuchstaben, Ziffern, Bindestrich, 2 bis 31 Zeichen, beginnt mit "
+        + "Buchstabe). Wir melden uns dann mit einem Vorschlag."
       : "";
   }
   userInputs.forEach(function (el) { el.addEventListener("input", checkUsers); });
@@ -2649,32 +2705,41 @@ function initRegForm(slot) {
     statusEl.className = "ssf-status " + kind;
     statusEl.textContent = text;
   }
-  /* Kunden hielten die Einrichtung mit dem Absenden fuer fertig (Faveo u. a.
-     12/2026) — deshalb nennt die Bestaetigung die noch offenen IT-Teile beim
-     Namen (sichtbare, nicht abgehakte Kapitel aus Teil 3/4). */
+  /* Kunden hielten die Einrichtung mit dem Absenden fuer fertig (Faveo,
+     Schwerber 12/2026). Deshalb nennt die Bestaetigung die IT-Teile, die
+     noch offen sind, beim Namen; der Formular-Schritt selbst zaehlt nicht. */
+  var formSlide = slot.closest(".slide");
+  var formH3 = formSlide && formSlide.querySelector("h3.step");
   function openItTitles() {
     return chapters.filter(function (c) {
-      return (c.part === "3" || c.part === "4") && !c.locked && !chapterDone(c);
+      if (roleOfPart(c.part) !== "it" || c.locked) return false;
+      return requiredSteps(c).some(function (s) { return !state[s.id] && s.h3 !== formH3; });
     }).map(fullTitle);
   }
   function afterRegText() {
     var open = openItTitles();
-    if (!open.length) return "Teil 1 ist erledigt.";
+    if (!open.length) {
+      return "Damit ist die technische Einrichtung bei euch erledigt. Wir richten "
+        + "jetzt eure VM ein und melden uns bei euch.";
+    }
     var liste = open.length === 1 ? open[0]
       : open.slice(0, -1).join(", ") + " und " + open[open.length - 1];
-    return "Teil 1 ist erledigt, die Einrichtung aber noch nicht. Als Nächstes "
-      + "offen: " + liste + " (meist macht das euer IT-Admin). Erst danach "
-      + "können wir eure VM fertig einrichten.";
+    return "Die Einrichtung ist noch nicht fertig. Als Nächstes: " + liste + ".";
   }
   var sentAt = lsGet(storeKey + ":form");
   if (sentAt) {
     showStatus("ok", "Bereits gesendet am " + sentAt + ". " + afterRegText()
-      + " Änderungen an der Registrierung? Einfach erneut senden.");
+      + " Etwas geändert? Einfach erneut senden.");
     btn.textContent = "Erneut senden";
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (needConfirm && !form.elements.confirm.checked) {
+      showStatus("err", "Bitte erst den Befehl im Browser-Terminal ausführen "
+        + "(Schritt davor) und dann den Haken setzen.");
+      return;
+    }
     var firma = form.elements.firma.value.trim();
     if (!firma) { showStatus("err", "Bitte mindestens den Firmennamen angeben."); return; }
     var users = formUsers();
@@ -2729,6 +2794,7 @@ function initRegForm(slot) {
       vm_hostname: getHost(),
       befehl: befehl,
       zustaendig: mgrSelected().join(", "),
+      idp_befehl: needConfirm ? "laut Kunde ausgefuehrt" : "",
       intake_json: JSON.stringify(intakeJson)
     };
 
@@ -2763,12 +2829,14 @@ function initRegForm(slot) {
     submitTo(to[0]).then(function () {
       var when = new Date().toLocaleDateString("de-DE");
       lsSet(storeKey + ":form", when);
-      showStatus("ok", "Gesendet ✓ — wir haben eure Registrierung erhalten. " + afterRegText());
+      /* Abgeschickt = Schritt erledigt; danach zeigt der Pager den naechsten Teil */
+      if (formH3 && !state[formH3.id]) setStepDone(formH3, true);
+      showStatus("ok", "Gesendet ✓ Wir haben eure Angaben. " + afterRegText());
       btn.textContent = "Erneut senden";
       btn.disabled = false;
     }).catch(function () {
-      showStatus("err", "Senden fehlgeschlagen — Internetverbindung prüfen und "
-        + "erneut versuchen. Eure Eingaben bleiben erhalten.");
+      showStatus("err", "Senden fehlgeschlagen. Prüf die Internetverbindung und "
+        + "versuch es noch einmal. Deine Eingaben bleiben erhalten.");
       btn.textContent = "Erneut versuchen";
       btn.disabled = false;
     });
@@ -2873,7 +2941,16 @@ new MutationObserver(function () {
 }).observe(document.body, { attributes: true, attributeFilter: ["hidden"], subtree: true });
 
 /* ---- Start: p= aus dem Fragment, sonst letzte Slide, sonst erste ---- */
-go(readPageParam() || ui.page || (slides[0] && slides[0].id));
+/* Start: offene Frage → Startbildschirm; sonst Deep-Link bzw. zuletzt
+   gesehene Seite, falls es sie fuer diese Rolle gibt; sonst der erste
+   offene Teil (nie der Ueberblick, den gibt es nach der Wahl nicht mehr). */
+(function () {
+  /* fromHash=true: das p= eines Deep-Links bleibt stehen, damit der Leser
+     nach der OS-Frage (Reload) dort landet, wohin der Link zeigt */
+  if (pendingQuestion()) { go("00-intro", true); return; }
+  var want = readPageParam() || ui.page;
+  go(want && resolveSlide(want) >= 0 ? want : startSlideId());
+})();
 
 /* ---- Freigabe von Teil 5: Status-Datei neben der Seite ----
    EIN Kunden-Link, zwei Zustaende. Solange die VM nicht steht, gibt es

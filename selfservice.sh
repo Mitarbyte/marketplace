@@ -173,7 +173,8 @@ ss_hw_warn() {
     if [ -r "$mi" ]; then
         ram_mb=$(( $(sed -n 's/^MemTotal: *\([0-9]*\) kB/\1/p' "$mi" | head -1) / 1024 ))
     fi
-    if [ "$n" -le 2 ]; then req_vcpu=2; req_gb=8; plan="KVM 2"; else req_vcpu=4; req_gb=16; plan="KVM 4"; fi
+    # Empfehlung immer KVM 4 (KVM 2 ist zu schwach, 12/2026); n bleibt fuer den Text
+    req_vcpu=4; req_gb=16; plan="KVM 4"
     ram_min=$(( req_gb * 1024 * 9 / 10 ))
     if [ "$vcpu" -gt 0 ] && { [ "$vcpu" -lt "$req_vcpu" ] || [ "$ram_mb" -lt "$ram_min" ]; }; then
         echo ""
