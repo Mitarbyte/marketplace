@@ -357,8 +357,13 @@
   button.gate-card:hover, button.gate-card:focus-visible { border-color: var(--accent); outline: none; }
   .gate-card b { display: block; font-size: 1.1rem; margin-bottom: 0.3rem; }
   .gate-card span { display: block; font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
-  .gate-more { margin: 1rem 0 0; font-size: 0.88rem; }
-  .gate-more a { color: var(--muted); }
+  /* Rollenfrage: Karten untereinander, Pfeil zeigt „hier klicken" */
+  .gate-cards.gate-list { grid-template-columns: 1fr; }
+  .gate-list button.gate-card { position: relative; padding-right: 3.2rem; }
+  .gate-list button.gate-card::after {
+    content: "→"; position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%);
+    font-size: 1.4rem; font-weight: 700; color: var(--accent);
+  }
   /* Formular: weitere User per Plus, Pflicht-Haken vor dem Absenden */
   .ssf-add { margin-top: 0.4rem; font: 600 0.85rem/1.3 var(--font-sans); color: var(--accent);
     background: none; border: 0; padding: 0; cursor: pointer; }
@@ -1616,7 +1621,15 @@ function roleOfPart(part) {
   if (part === "2" || part === "5") return "mitarbeiter";
   return null;
 }
-var role = lsGet(storeKey + ":role") || cfg.role || null;
+var role = lsGet(storeKey + ":role") || null;
+/* Rolle aus dem Link (cfg.role, je ein Link fuer IT und Mitarbeiter): gilt,
+   sobald jemand diesen Link oeffnet, ohne Rollenfrage. „Rolle aendern" haelt
+   bis zum naechsten Link mit anderer Rolle. */
+if (ROLES.indexOf(cfg.role) >= 0 && lsGet(storeKey + ":linkrole") !== cfg.role) {
+  role = cfg.role;
+  lsSet(storeKey + ":role", role);
+  lsSet(storeKey + ":linkrole", cfg.role);
+}
 if (ROLES.indexOf(role) < 0) role = null;
 function roleAllows(b) {
   var r = roleOfPart(b.part);
@@ -2386,13 +2399,20 @@ function renderRoleChooser() {
   var cards = document.createElement("div");
   cards.className = "gate-cards";
   if (q === "role") {
-    h.textContent = "Was richtest du ein?";
-    cards.appendChild(gateCard("Die technische Einrichtung",
-      "VM, Firmen-Login und Anbindungen. Meist eure IT oder die Geschäftsführung, einmal für die ganze Firma.",
+    /* Ich-Form und untereinander: der Leser erkennt sich in genau einer Karte
+       wieder (Nils, 13.12.2026). Normalfall ist der Link mit Rolle, diese
+       Frage sehen nur Leser eines Links ohne Rolle. */
+    h.textContent = "Was trifft auf dich zu?";
+    cards.classList.add("gate-list");
+    cards.appendChild(gateCard("Ich richte KI-OS für unsere Firma ein",
+      "Server, Firmen-Login, Outlook & SharePoint. Einmal pro Firma, meist IT oder Geschäftsführung.",
       function () { setRole("it"); }));
-    cards.appendChild(gateCard("Meinen Arbeitsplatz",
-      "App installieren und mit der VM verbinden. Das macht jeder Mitarbeiter für sich.",
+    cards.appendChild(gateCard("Ich richte meinen eigenen Rechner ein",
+      "App installieren und verbinden. Das macht jeder Mitarbeiter für sich.",
       function () { setRole("mitarbeiter"); }));
+    cards.appendChild(gateCard("Ich mache beides",
+      "Alle Schritte nacheinander, z. B. wenn du alles allein einrichtest.",
+      function () { setRole("alle"); }));
   } else if (q === "os") {
     h.textContent = "Welches System nutzt du?";
     cards.appendChild(gateCard("Windows", "", function () { chooseAndReload("os", '["win"]'); }));
@@ -2407,16 +2427,7 @@ function renderRoleChooser() {
   }
   roleBox.appendChild(h);
   roleBox.appendChild(cards);
-  if (q === "role") {
-    var more = document.createElement("p");
-    more.className = "gate-more";
-    var a = document.createElement("a");
-    a.href = "#";
-    a.textContent = "Ich möchte alle Schritte sehen";
-    a.addEventListener("click", function (e) { e.preventDefault(); setRole("alle"); });
-    more.appendChild(a);
-    roleBox.appendChild(more);
-  } else {
+  if (q !== "role") {
     var back = changeLink("Andere Rolle wählen", "role", function () { setRole(null); });
     roleBox.appendChild(back);
   }
