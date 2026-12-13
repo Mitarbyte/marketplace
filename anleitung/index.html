@@ -209,6 +209,8 @@
   /* Karte vertikal mittig: margin-top:auto (main) + margin-bottom:auto
      (Pager) teilen den freien Platz; lange Schritte fuellen und scrollen */
   main { width: 100%; max-width: calc(var(--colw) + 2.4rem); margin: auto auto 0; padding: 1.6rem 1.2rem 0; }
+  /* Startbildschirm: Pager und Footer sind aus, also teilt main den Platz selbst */
+  body.gate main { margin: auto; padding-bottom: 1.6rem; }
   body.gate section.block { border-radius: 10px; border-bottom: 1px solid var(--line); }
   /* Karte + Pager bilden EINE Flaeche: Karte ohne unteren Rand/Radius, der
      Pager schliesst als Karten-Fuss an — kurze Schritte lassen kein Loch */
