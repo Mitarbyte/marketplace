@@ -957,14 +957,13 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <div class="slide" data-slide="intro">
 <h2 class="block-title">Teil 2 — Hermes-Desktop-App installieren</h2>
 <p>Mit der Hermes-App arbeitest du später mit deinem KI-Assistenten. Installier sie jetzt schon auf deinem Gerät, das dauert etwa 5 Minuten. Verbinden kannst du sie, sobald eure VM steht.</p>
-<div class="video" data-mp4="teil-2-hermes-desktop-app" data-label="Hermes-Desktop-App installieren"></div>
 </div>
 <div class="slide" data-slide="step" data-step="40-arbeitsplatz-hermes--app-installieren" data-when="os=mac">
 <h3 class="step" id="40-arbeitsplatz-hermes--app-installieren">App installieren</h3>
 <ol>
 <li>Lade die Mac-Version von <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a>.</li>
 <li>Öffne die Datei und zieh die App in den Programme-Ordner.</li>
-<li>Starte die App einmal. Richte noch nichts ein.</li>
+<li>Starte die App einmal und schließ sie gleich wieder, ohne etwas zu wählen.</li>
 </ol>
 <p>Lässt sich die App nicht öffnen („nicht verifiziert&quot;)? Rechtsklick auf die App → „Öffnen&quot; → bestätigen.</p>
 </div>
@@ -972,11 +971,12 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <h3 class="step" id="40-arbeitsplatz-hermes--app-installieren-2">App installieren</h3>
 <ol>
 <li>Öffne <a href="https://apps.microsoft.com/detail/9PMXK8CZC7KR" target="_blank" rel="noopener">Hermes Agent im Microsoft Store</a> → <strong>„Herunterladen&quot;</strong>. Der Download ist groß und kann etwas dauern.</li>
-<li>Starte die App einmal. Richte noch nichts ein.</li>
+<li>Starte die App einmal und schließ sie gleich wieder, ohne etwas zu wählen.</li>
 </ol>
 <p>Kein Microsoft Store auf deinem Rechner? Lade auf <a href="https://hermes-agent.nousresearch.com/desktop" target="_blank" rel="noopener">hermes-agent.nousresearch.com/desktop</a> die Datei <code>Hermes-Setup.exe</code> und starte sie.</p>
 <details class="meta"><summary>Wenn etwas nicht klappt</summary>
 <ul>
+<li><strong>Versehentlich „Hermes lokal installieren“ gewählt:</strong> Einfach die App schließen.</li>
 <li><strong>Keine Installationsrechte:</strong> Hol euren IT-Dienstleister dazu.</li>
 <li><strong>Windows: Hermes ist schon installiert, aber nicht aus dem Store:</strong> Erst unter Einstellungen → Apps deinstallieren, dann aus dem Store installieren.</li>
 <li><strong>Windows: SmartScreen warnt bei <code>Hermes-Setup.exe</code>:</strong> „Weitere Informationen&quot; → „Trotzdem ausführen&quot;.</li>
@@ -1119,7 +1119,6 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <h2 class="block-title">Teil 5 — Mit deiner VM verbinden</h2>
 <p>Jetzt verbindest du dich mit eurer VM. Du brauchst dafür die persönliche Nachricht von <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> mit deinen Links. Rechne mit etwa 10 Minuten.</p>
 <div class="video" data-mp4="teil-5-verbinden-claude" data-label="Mit deiner VM verbinden (Claude)" data-when="paket=claude"></div>
-<div class="video" data-mp4="teil-5-verbinden-hermes" data-label="Mit deiner VM verbinden (Hermes)" data-when="paket=hermes"></div>
 </div>
 <div class="slide" data-slide="gate" data-gate="ready">
 <h3 class="gate">Eure VM wird gerade eingerichtet</h3>
@@ -1148,9 +1147,10 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <h3 class="step" id="50-verbinden-gateway--hermes-app-verbinden">Hermes-App verbinden</h3>
 <p>Du brauchst nur den Dashboard-Link aus deiner Nachricht: keinen Schlüssel, keinen Tunnel, kein Passwort.</p>
 <ol>
-<li>Öffne die Hermes-App → <strong>Settings → Gateways → „Remote gateway&quot;</strong>.</li>
-<li>Trag als URL deinen <strong>Dashboard-Link</strong> aus der Nachricht ein.</li>
-<li>Die App öffnet deinen Browser mit dem Firmen-Login. Nach der Anmeldung springt sie zurück, du bist verbunden.</li>
+<li>Hermes-App starten → <strong>„Mit bestehendem Hermes verbinden“</strong>.</li>
+<li><strong>Rechner-URL:</strong> dein Dashboard-Link.</li>
+<li><strong>„Mit … anmelden“</strong>, im Browser mit dem Firmen-Konto.</li>
+<li><strong>„Übernehmen und neu verbinden“</strong>.</li>
 </ol>
 <p>Läuft die Anmeldung irgendwann ab, meldest du dich in der App neu an.</p>
 </div>
@@ -1174,9 +1174,9 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 <h3 class="step" id="50-verbinden-gateway--firmen-tools-im-bot-screen-anmelden">Firmen-Tools im Bot Screen anmelden</h3>
 <p>Die KI hat auf der VM einen eigenen Browser, den <strong>Bot Screen</strong>. Dort meldest du dich einmal bei den Tools an, mit denen sie für dich arbeiten soll, zum Beispiel eurem CRM.</p>
 <ol>
-<li>Öffne in der Hermes-App den <strong>Screen</strong> → <strong>„Übernehmen“</strong>.</li>
-<li>Öffne das Tool und melde dich an.</li>
-<li><strong>„Zurückgeben“</strong>. Die KI arbeitet jetzt mit deinem Login.</li>
+<li>In der Hermes-App bei deinem Agenten <strong>⋮ → „Bildschirm öffnen“</strong>.</li>
+<li><strong>„Take over“</strong>, Tool öffnen, anmelden.</li>
+<li><strong>„Hand back“</strong>. Die KI nutzt jetzt deinen Login.</li>
 </ol>
 <p>Melde dich nur im Bot Screen an, nicht auf deinem eigenen Gerät. Und keine privaten Logins dort, also kein Online-Banking und keine private Mail.</p>
 </div>
@@ -1241,6 +1241,7 @@ Sites.ReadWrite.All   KI darf auch Dateien anlegen und ändern</code></pre></div
 </ol>
 <details class="meta"><summary>Wenn etwas klemmt</summary>
 <ul>
+<li><strong>Hermes-App schon eingerichtet:</strong> Einstellungen → Rechner → „Verbindung hinzufügen“ → „Remote-Rechner“.</li>
 <li><strong>403 beim Anmelden:</strong> Konto noch nicht freigeschaltet oder falsche Adresse. Gib <span class="ph" data-ph="ANSPRECHPARTNER">dein Mitarbyte-Ansprechpartner</span> Bescheid.</li>
 <li><strong>Login-Terminal taucht immer wieder auf (Claude):</strong> Einmal komplett durchgehen: Link öffnen, anmelden, Code einfügen.</li>
 <li><strong>Optionale Schritte:</strong> <code>/user-onboarding</code> erneut starten, er richtet nur nach, was fehlt.</li>
