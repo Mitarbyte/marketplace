@@ -17,8 +17,9 @@ Bildschirm (Screen).
 
 Download (installiert in Teil 2 der Anleitung): macOS und Windows über
 https://hermes-agent.nousresearch.com/desktop — unter Windows aus dem
-**Microsoft Store** (signiert, Updates über den Store), nur ohne Store
-**`Hermes-Setup.exe`** (Webseiten-Installer, siehe unten). Beim ersten
+**Microsoft Store** (signiert, Updates über den Store). Ohne Store
+(Terminalserver, Windows 10, Store gesperrt) die **Web-App**: Agent-URL im
+Browser, keine Installation (siehe unten). Beim ersten
 Start „Einrichtung überspringen“, keinen lokalen Agenten. In der App unter
 **Settings → Gateways → Remote gateway** die Agent-URL eintragen:
 `https://<VM_USER>-agent.<base-domain>` — aus der Übergabe-Nachricht (Pfad H)
@@ -97,7 +98,7 @@ Danke!
 | Agent meldet `human_has_control` | Du hältst noch die Steuerung: im Screen **Zurückgeben** (bzw. **Hand back (force)**) |
 | Falsche Zeichen beim Tippen im Screen | US-Belegung, siehe oben |
 
-## Windows: Microsoft Store, Webseiten-Installer nur ohne Store
+## Windows: Microsoft Store, ohne Store die Web-App
 
 **Standard ist der Microsoft Store** (Entscheidung Nils, 28.11.2026): Produkt
 `9PMXK8CZC7KR`, https://apps.microsoft.com/detail/9PMXK8CZC7KR, Paket-Identität
@@ -110,11 +111,24 @@ abrufen“), nicht über das Update-Menü der App. Download ~6,6 GB. Belegt bei
 Feingeist (Johanna, 23.11.), nachdem `Hermes-Setup.exe` dort an „dependency
 install failed“ scheiterte.
 
-**`Hermes-Setup.exe` nur ohne Store:** Windows 10 bzw. Windows 11 vor 22H2,
-oder der IT-Dienstleister hat den Store gesperrt. Bis 28.11. war er der Standard
-(Paschertz, Immobetriebe). Scheitert er mit „app products or command publication
-failed (exit 1)“, war es meist ein Download-Timeout (GitHub) → erneut starten,
-Protokoll unter `%LOCALAPPDATA%\hermes`.
+**Ohne Store die Web-App** (Entscheidung Nils, 15.12.2026): Windows 10,
+Windows 11 vor 22H2, Windows Server/Terminalserver oder ein vom
+IT-Dienstleister gesperrter Store. Jeder öffnet seine Agent-URL
+`https://<VM_USER>-agent.<base-domain>` in Edge oder Chrome, meldet sich mit dem
+Firmen-Login an und landet direkt im Dashboard — kein Gateway eintragen, nichts
+installieren, auf dem Terminalserver muss sich niemand abmelden. Die übrigen
+Schritte (Modell verbinden, Test im Chat) laufen im Dashboard wie in der App.
+Grenze: den **Screen** (Übernehmen → anmelden → Zurückgeben) gibt es nur in der
+Desktop-App; Website-Logins im Browser der VM erledigt dann jemand mit App
+(Admin oder IT-Dienstleister). Erster Fall: Schwerber Haus (Terminalserver
+Server 2019, 15.12.).
+
+> [!note] `Hermes-Setup.exe` gibt es nicht mehr
+> Die Download-Seite bietet unter Windows nur noch `stable.appinstaller`
+> (geprüft 15.12.2026). Der frühere Webseiten-Installer (bis 28.11. Standard,
+> Paschertz, Immobetriebe) startete nur `install.ps1 -IncludeDesktop`; diesen Weg
+> (je Benutzer Eigenbau, unsigniert, auf Server ungetestet) nicht mehr anbieten.
+> Bestehende Eigenbauten bleiben, bis sie Probleme machen.
 
 > [!warning] Kein Sideload über `stable.appinstaller`
 > Der Windows-Sideload-Feed `stable.appinstaller` steht seit 14.10.2026 auf
@@ -130,7 +144,7 @@ Installationen. Erst die alte App entfernen (Einstellungen → Apps bzw. den
 Eigenbau-Ordner), sonst steht die App doppelt da. Chats und Jobs liegen auf der
 VM, neu einzutragen ist nur das Gateway.
 
-Was der Webseiten-Installer tut und wann er nicht passt — `Hermes-Setup.exe` ist der **Bootstrap-Installer**:
+Was der frühere Webseiten-Installer tat (für Bestand) — `Hermes-Setup.exe` war der **Bootstrap-Installer**:
 er legt je Benutzer einen Quelltext-Checkout samt Python unter
 `%LOCALAPPDATA%\hermes` an und baut die App dort selbst — `Hermes.exe` ist
 unsigniert, die Prüfsumme wechselt mit jedem Update, Updates laufen über
@@ -140,9 +154,9 @@ DIDN'T FINISH – dependency install failed“, ist das ein offener Upstream-Feh
 mit je Rechner anderer Ursache (`bootstrap-installer.log` anfordern).
 
 **Terminalserver (mehrere Benutzer):** Windows Server hat keinen Microsoft Store,
-der Sideload-Feed hängt (siehe oben). Einen signierten Weg mit Updates gibt es
-dort derzeit nicht — vor einer Zusage mit Nils klären. Vorher in jedem Fall den
-Eigenbau je Benutzer entfernen (`%LOCALAPPDATA%\hermes\hermes-agent`).
+der Sideload-Feed hängt, und das MSIX verlangt Windows 11 22H2 (Server 2019 =
+Build 17763). Weg ist die Web-App (siehe oben); ein vorhandener Eigenbau je
+Benutzer (`%LOCALAPPDATA%\hermes\hermes-agent`) kann weg.
 
 **EDR-Ausnahme**, nur falls nach der Umstellung auf den Store noch nötig: keine
 Ordner- oder Hash-Ausnahme, sondern den Pfad unter
