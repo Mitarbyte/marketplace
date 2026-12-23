@@ -29,8 +29,9 @@
 #   m365                 Anleitung Teil 4: Outlook/SharePoint-App (Tenant-/
 #                        Client-ID, Client-Secret via read -s), SharePoint-
 #                        Sites + nur-lesen (SHAREPOINT_AUTH=delegiert fuer
-#                        neue Einrichtungen, Bestand ohne den Schluessel
-#                        bleibt app-only), geteilte Postfaecher je User,
+#                        neue Einrichtungen und Nachruesten zu Outlook;
+#                        SharePoint-Bestand ohne den Schluessel bleibt
+#                        app-only), geteilte Postfaecher je User,
 #                        optional Assistenten-Postfach → root-only m365.env +
 #                        mailboxes-m365.txt. Secret bleibt auf der VM wie bei
 #                        idp; `ki-os-fleet intake pull` + `mcp enable` holen
@@ -653,12 +654,20 @@ ss_m365() {
     [ "$want_sp" = 1 ] && tools="${tools:+${tools},}sharepoint"
 
     # SharePoint: Sites + nur lesen. Zugriff delegiert (Login je Mitarbeiter, wie
-    # Outlook) fuer neue Einrichtungen; eine m365.env ohne SHAREPOINT_AUTH ist
-    # Bestand (app-only mit Sites.Selected) und bleibt es — kein Re-Run schaltet um.
+    # Outlook) fuer neue Einrichtungen; eine m365.env ohne SHAREPOINT_AUTH, die
+    # SharePoint schon enthaelt, ist Bestand (app-only mit Sites.Selected) und
+    # bleibt es — kein Re-Run schaltet um. Wer bisher nur Outlook hat und
+    # SharePoint nachruestet, hat keinen solchen Bestand: delegiert, passend zu
+    # Teil 4 der Anleitung (delegierte Berechtigung + Umleitung Port 3334).
     local sites="" readonly_v="" sp_auth="" site bad
     if [ "$want_sp" = 1 ]; then
         sp_auth="${d_sp_auth:-delegiert}"
-        [ -z "$d_sp_auth" ] && [ -f "$SS_M365" ] && sp_auth=app
+        if [ -z "$d_sp_auth" ] && [ -f "$SS_M365" ]; then
+            case ",$d_tools," in
+                *,sharepoint,*) sp_auth=app ;;
+                ,,) [ -n "$d_sites" ] && sp_auth=app ;;   # ohne TOOLS: Sites = Bestand
+            esac
+        fi
         echo ""
         while :; do
             ss_ask "SharePoint-Sites aus eurer Tabelle, durch Komma getrennt (https://<firma>.sharepoint.com/sites/<Name>; Startseite = nur https://<firma>.sharepoint.com)" "$d_sites"
